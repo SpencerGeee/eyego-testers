@@ -3,7 +3,7 @@
 Goal: prove a rider can book, a driver can take it, and both phones agree at every step,
 through payment, rating and history. Check every control on each screen you pass.
 
-**Already covered by the previous run — do NOT re-test or re-report:** sign-up details, the
+**Already covered by the previous run — do NOT re-test or re-report:** the share/track link host is `localhost` in this test build (the apps point at the runner's API; open the link to check the page, do not report the host), cash is collected at boarding by design (the fare is fixed at boarding), drivers have no rating yet on a fresh seed, sign-up details, the
 where-to search tests, the Choose-your-ride layout on the SE, seat/doorstep pricing, the missing
 payment picker, the terms gate, the DOB wheel, Create Trip under the tab bar, driver document
 status. For scenarios 1-3 do only what is needed to get a ride requested (sign in/up, go online,
@@ -20,7 +20,7 @@ pick a destination, Economy), then spend the time on 4-12, which have never been
 3. **Choose your ride.** Every tier/option card: price, ETA, seats, what greys out and why. Open
    each detail. Change party size if offered and check the price changes sensibly. Payment picker
    on this screen: cash, wallet, MoMo, card.
-4. **Request and dispatch.** Request **Economy** with cash (the seeded HiAce is an Economy vehicle; a Comfort or Premium request is not offered to it, which is correct). Rider: the searching state (cancel button present? **Speed matters here: an offer is live for 2 minutes and each phone command can take 1-2 min on this host, so you cannot catch it by hand. BEFORE tapping Request on the rider, run `bash scripts/eyego/phone.sh driver arm "Swipe to accept" 600`: it swipes the accept slider by itself the moment the offer shows. Then request, then check `cat results/$RUN/driver-arm.txt`. If an offer lapses, the same driver is offered again ~90 s later (3 lapses in a row auto-pauses the driver). Look the offer over on the second ride, without arming.**
+4. **Request and dispatch.** Request **Economy** with cash (the seeded HiAce is an Economy vehicle; a Comfort or Premium request is not offered to it, which is correct). Rider: the searching state (cancel button present? **Speed matters here: an offer is live for 2 minutes and each phone command can take 1-2 min on this host, so you cannot catch it by hand. BEFORE tapping Request on the rider, run `bash scripts/eyego/phone.sh driver arm "Swipe to accept" 600`: it swipes the accept slider by itself the moment the offer shows. Then request, then check `cat results/$RUN/driver-arm.txt`. The arm watches the server for the live offer and swipes the slider within seconds; it saves the offer screen as `results/$RUN/driver/arm-*-offer.png` first, so review the offer card (pickup, drop-off area, fare, distance, countdown, both buttons) from that file. Arm the same way for the second ride. If an offer lapses, the same driver is offered again ~90 s later (3 lapses in a row auto-pauses the driver).**
    time shown?). Driver: the offer must appear: check pickup, destination, fare, distance, the
    countdown and both buttons. Accept.
 5. **En route.** Drive the driver toward the rider at ~12 m/s. Rider: driver name, photo, plate,
@@ -28,6 +28,8 @@ pick a destination, Economy), then spend the time on 4-12, which have never been
    Driver: navigation/next-stop card, rider name, the swipe/advance control.
 6. **Chat both ways.** Rider sends 2 messages, driver replies; check order, timestamps, unread
    badges on both, keyboard covering the input on the iPhone SE.
+**Timing:** each phone command can take 1-2 min here. Finish scenarios 1-10 within ~2 h of the start so 11 and 12 are reached; screenshot only when something changes.
+**Driving:** `drive` runs in the background at the speed you give. Before swiping "I'm at the pickup" or "Complete trip", wait until the driver has actually got there (about distance ÷ speed, plus a minute) and check the rider map shows the bus there. Arriving early is your timing, not an app bug.
 7. **Arrive and board.** The boarding PIN is opt-in by design (like Uber's): BEFORE the first
    request in step 4, turn on rider Account → Safety → "Verify my ride". A ride booked with it off
    has no PIN, which is correct, not a finding. Driver arrives (drive to the pickup). Rider:
