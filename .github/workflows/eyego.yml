@@ -89,6 +89,7 @@ jobs:
           xcrun simctl shutdown all 2>/dev/null || true
           mkdir -p "results/$RUN/crashes"
           find ~/Library/Logs/DiagnosticReports -name 'EyeGo*.ips' -exec cp {} "results/$RUN/crashes/" \; 2>/dev/null || true
+          cp "$(brew --prefix)/var/log/postgresql@17.log" "results/$RUN/" 2>/dev/null || true
           echo "crash reports: $(find "results/$RUN/crashes" -name '*.ips' | wc -l)"
       - name: Encrypt results
         if: always()
