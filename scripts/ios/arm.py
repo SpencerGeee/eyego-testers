@@ -101,7 +101,9 @@ if want == "swipe to accept":
         if deadline is None:
             # Gone early after our swipe = accepted. Gone at its deadline = lapsed; keep waiting.
             if swiped_at and time.time() - swiped_at < 20 and last_deadline - time.time() * 1000 > 5000:
-                say("offer taken right after the swipe: accepted")
+                # Also what a rider cancel looks like (run 46960622790 11:18): the
+                # api.log POST /accept is the proof, not this line.
+                say("offer gone right after the swipe: accepted, or the rider cancelled")
                 snap("accepted")
                 sys.exit(0)
             swiped_at = 0.0

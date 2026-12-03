@@ -23,6 +23,11 @@ boot() {  # boot <who> <model> <lat,lng>
   # Optional Reduce Motion on the rider (REDUCE_MOTION_RIDER=1), e.g. to test the
   # reduced-motion paths. Off by default: the real app runs full motion.
   [ "$who" = rider ] && [ "${REDUCE_MOTION_RIDER:-0}" = 1 ] && d com.apple.Accessibility ReduceMotionEnabled -bool YES
+  # Driver: ON by default. The offer card's per-frame SVG drains starved the app's
+  # main thread, so every axe swipe/describe-ui on a live offer took 90 s+ and no
+  # offer was ever accepted (run 46960622790). Under Reduce Motion they step once
+  # a second (EyeGo stepped-drain fix). REDUCE_MOTION_DRIVER=0 to test full motion.
+  [ "$who" = driver ] && [ "${REDUCE_MOTION_DRIVER:-1}" = 1 ] && d com.apple.Accessibility ReduceMotionEnabled -bool YES
   echo "$who: created $(date +%T)"
   xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" -b >/dev/null
   # A fresh sim's Spotlight/Siri/analysis daemons crash-loop (TypeToSiriWidgetExtension,
