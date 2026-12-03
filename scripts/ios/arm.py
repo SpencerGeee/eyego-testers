@@ -16,7 +16,8 @@ import json, os, subprocess, sys, time
 UDID = os.environ["UDID"]
 want, secs, log = sys.argv[1].lower(), float(sys.argv[2]), sys.argv[3]
 FRAME_FILE = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), f"arm-frame-{want.replace(' ', '_')}.json")
-DEFAULT_ACCEPT = {"x": 116, "y": 811, "width": 262, "height": 58}
+# Measured off run 47116823743 arm-150337-offer.png (402x874 pt): slider centre y≈813, thumb centre x≈146.
+DEFAULT_ACCEPT = {"x": 116, "y": 785, "width": 262, "height": 58}
 
 
 def find(n):
@@ -66,7 +67,7 @@ def act(f, swipe=True):
     x, y, w, h = f["x"], f["y"], f["width"], f["height"]
     cy = round(y + h / 2)
     if swipe:
-        cmd = ["axe", "swipe", "--start-x", str(round(x + 8)), "--start-y", str(cy),
+        cmd = ["axe", "swipe", "--start-x", str(round(x + 28)), "--start-y", str(cy),
                "--end-x", str(round(x + w - 4)), "--end-y", str(cy), "--duration", "0.6"]
     else:
         cmd = ["axe", "tap", "-x", str(round(x + w / 2)), "-y", str(cy)]

@@ -43,7 +43,7 @@ DRIVER_REQUIRED_WALLET_TO_GO_ONLINE_PESEWAS=0
 # 5-min search lapse before it can tap Accept (run 45194827633). Max allowed values.
 DISPATCH_OFFER_TTL_SECONDS=120
 DISPATCH_OFFER_ACK_GRACE_SECONDS=60
-DISPATCH_SEARCH_TIMEOUT_SECONDS=900
+DISPATCH_SEARCH_TIMEOUT_SECONDS=600
 EOF
 # Missing secrets arrive as EMPTY env vars, and dotenv never overrides an existing
 # var, so the .env placeholders would be ignored. .env is the only source from here.
