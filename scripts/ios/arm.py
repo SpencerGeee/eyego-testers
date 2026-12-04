@@ -11,7 +11,7 @@ offer in Redis, so the arm watches that key instead and swipes the slider
 where it last was (default: where it sat in run 46902192220 on the iPhone 16
 Pro). It stops the moment the key vanishes well before its deadline, which
 only an accept does, so it can never swipe a trip-screen slider by mistake."""
-import json, os, subprocess, sys, time
+import base64, hashlib, hmac, json, os, subprocess, sys, time, urllib.error, urllib.request
 
 UDID = os.environ["UDID"]
 want, secs, log = sys.argv[1].lower(), float(sys.argv[2]), sys.argv[3]
@@ -92,8 +92,80 @@ def live_offer():
     return None
 
 
+def driver_token(driver_id):
+    """A DRIVER access token for the seeded driver, signed with the local API's
+    own secret (driverAuth checks signature, role and the driver row only)."""
+    secret = ""
+    with open(os.environ.get("EYEGO_API_ENV", "eyego/eyego-api/.env")) as fh:
+        for line in fh:
+            if line.startswith("JWT_ACCESS_SECRET="):
+                secret = line.split("=", 1)[1].strip()
+    b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=")
+    now = int(time.time())
+    head = b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    body = b64(json.dumps({"userId": driver_id, "role": "DRIVER", "type": "access", "iat": now, "exp": now + 900}).encode())
+    sig = b64(hmac.new(secret.encode(), head + b"." + body, hashlib.sha256).digest())
+    return (head + b"." + body + b"." + sig).decode()
+
+
+def parked_offer():
+    """(driverId, offer payload) of the offer parked for the driver, or None."""
+    try:
+        for k in subprocess.run(["redis-cli", "--scan", "--pattern", "dispatch:offer:driver:*"],
+                                capture_output=True, text=True, timeout=10).stdout.split():
+            raw = subprocess.run(["redis-cli", "GET", k], capture_output=True, text=True, timeout=10).stdout
+            if raw.strip():
+                return k.rsplit(":", 1)[1], json.loads(raw)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
+def api_accept(driver_id, offer):
+    """The app's own accept call (POST /rides/:id/accept with the live offerId)."""
+    req = urllib.request.Request(
+        f"{os.environ.get('EYEGO_API', 'http://localhost:5020/v1')}/rides/{offer['tripId']}/accept",
+        data=json.dumps({"offerId": offer.get("offerId")}).encode(), method="POST",
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {driver_token(driver_id)}"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, r.read(300).decode(errors="replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(300).decode(errors="replace")
+    except OSError as e:
+        return 0, str(e)
+
+
 end = time.time() + secs
 say(f"armed: '{want}' for {int(secs)} s")
+
+# DEFAULT: accept through the API, not the slider. On this host the driver sim
+# stalls for 70-120 s while the full-screen offer is up (runs 46960622790,
+# 47369209373: 0 accepts in 15 offers), longer than the offer itself, so a swipe
+# decided nothing but the runner's luck. The app opens the trip on its own when
+# its held offer becomes its trip (DispatchOfferSheet). ARM_ACCEPT=swipe = old way.
+if want == "swipe to accept" and os.environ.get("ARM_ACCEPT", "api") == "api":
+    tried = set()
+    while time.time() < end:
+        hit = parked_offer()
+        if not hit or (hit[1].get("tripId"), hit[1].get("offerId")) in tried:
+            time.sleep(2)
+            continue
+        driver_id, offer = hit
+        tried.add((offer.get("tripId"), offer.get("offerId")))
+        time.sleep(4)  # let the card draw (and ack), then keep it on record
+        shot = os.path.join(os.path.dirname(log), os.environ.get("WHO", "phone"), f"arm-{time.strftime('%H%M%S')}-offer.png")
+        os.makedirs(os.path.dirname(shot), exist_ok=True)
+        subprocess.Popen(["xcrun", "simctl", "io", UDID, "screenshot", shot], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(2)
+        left = ((offer.get("expiresAtServerMs") or 0) - time.time() * 1000) / 1000
+        status, text = api_accept(driver_id, offer)
+        if 200 <= status < 300:
+            say(f"ACCEPTED via API (harness, not the slider) trip {offer['tripId']} with {left:.0f} s left: HTTP {status}")
+            sys.exit(0)
+        say(f"API accept refused for trip {offer.get('tripId')} ({left:.0f} s left): HTTP {status} {text}")
+    say("timed out: no offer accepted")
+    sys.exit(1)
 
 if want == "swipe to accept":
     swiped_at, last_deadline = 0.0, 0

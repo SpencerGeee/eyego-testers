@@ -40,6 +40,9 @@ Number screenshots per phone in order (01, 02...). Read every screenshot before 
   rider phone shows a moving vehicle and a changing ETA. Teleporting is for setting up, not for trips.
 
 ## This test build (do not report these as bugs)
+- No push notifications: the unsigned simulator build has no push entitlement, so neither app can
+  get an APNs/FCM token and the API logs "driver has no FCM token" for every offer. Offers and trip
+  updates arrive over the socket instead. Not a bug in this run.
 - Payments run on a mock gateway: MoMo is accepted automatically. A card checkout opens a dead
   `example.invalid` page on purpose. **Do** report what the app does when you close that page
   (stuck spinner, fake "paid", lost trip = bug).
