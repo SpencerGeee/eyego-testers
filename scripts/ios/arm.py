@@ -156,8 +156,13 @@ if want == "swipe to accept" and os.environ.get("ARM_ACCEPT", "api") == "api":
         time.sleep(4)  # let the card draw (and ack), then keep it on record
         shot = os.path.join(os.path.dirname(log), os.environ.get("WHO", "phone"), f"arm-{time.strftime('%H%M%S')}-offer.png")
         os.makedirs(os.path.dirname(shot), exist_ok=True)
-        subprocess.Popen(["xcrun", "simctl", "io", UDID, "screenshot", shot], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        time.sleep(2)
+        p = subprocess.Popen(["xcrun", "simctl", "io", UDID, "screenshot", shot], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Accept only after the capture lands: run 47417526545's "offer" shot finished
+        # 34 s late and recorded the trip screen. Bounded so it can't eat the window.
+        try:
+            p.wait(timeout=max(3, ((offer.get("expiresAtServerMs") or 0) - time.time() * 1000) / 1000 - 20))
+        except subprocess.TimeoutExpired:
+            say("offer screenshot still pending; accepting anyway (the shot may show the trip screen)")
         left = ((offer.get("expiresAtServerMs") or 0) - time.time() * 1000) / 1000
         status, text = api_accept(driver_id, offer)
         if 200 <= status < 300:
