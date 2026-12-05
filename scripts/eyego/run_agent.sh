@@ -56,6 +56,12 @@ boot rider "iPhone SE (3rd generation)" 5.6220,-0.1735 & r=$!
 boot driver "iPhone 16 Pro" 5.6150,-0.1650 & d=$!
 wait "$r" "$d"
 echo "both phones up at $(date +%T)"; sysctl -n vm.swapusage; memory_pressure | tail -1
+# Driver tracking has been frozen in every run (native puck too). One narrow,
+# info-level stream of the driver's own CoreLocation client tells app bug
+# (fixes arrive, JS drops them) from simulator feed (no fixes after `drive`).
+xcrun simctl spawn "$(cat "$EYEGO_TMP/udid_driver")" log stream --level info --style compact \
+  --predicate 'process == "EyeGoDriver" AND subsystem == "com.apple.CoreLocation"' \
+  > "results/$RUN/driver-corelocation.log" 2>&1 &
 sleep 10
 for w in rider driver; do bash scripts/eyego/phone.sh $w screen 00 >/dev/null 2>&1 || true; done  # size memos
 
