@@ -128,7 +128,7 @@ def api_accept(driver_id, offer):
         data=json.dumps({"offerId": offer.get("offerId")}).encode(), method="POST",
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {driver_token(driver_id)}"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=120) as r:
             return r.status, r.read(300).decode(errors="replace")
     except urllib.error.HTTPError as e:
         return e.code, e.read(300).decode(errors="replace")
@@ -160,7 +160,7 @@ if want == "swipe to accept" and os.environ.get("ARM_ACCEPT", "api") == "api":
         # Accept only after the capture lands: run 47417526545's "offer" shot finished
         # 34 s late and recorded the trip screen. Bounded so it can't eat the window.
         try:
-            p.wait(timeout=max(3, ((offer.get("expiresAtServerMs") or 0) - time.time() * 1000) / 1000 - 20))
+            p.wait(timeout=min(10, max(3, ((offer.get("expiresAtServerMs") or 0) - time.time() * 1000) / 1000 - 20)))  # 10 s cap: run 47464816272 waited 90 s and accepted at the wire
         except subprocess.TimeoutExpired:
             say("offer screenshot still pending; accepting anyway (the shot may show the trip screen)")
         left = ((offer.get("expiresAtServerMs") or 0) - time.time() * 1000) / 1000
