@@ -20,9 +20,9 @@ cmd=${1:-}; shift || true
 case "$cmd" in
   screen) python3 scripts/ios/screen.py "results/$RUN/$WHO" "${1:?NN}" ;;
   type) python3 scripts/ios/type.py "${1?text}" ;;
-  gps) { pkill -f "drive.py $UDID" 2>/dev/null || true; }; xcrun simctl location "$UDID" set "$1"; echo "$1" > "$LAST"; echo "gps: $1" ;;
+  gps) { pkill -f "drive.py $UDID" 2>/dev/null || true; }; xcrun simctl location "$UDID" set "$1"; echo "$1" > "$LAST"; echo "$(date +%T) gps $1" >> "results/$RUN/$WHO-gps.log"; echo "gps: $1" ;;
   drive) from=$(cat "$LAST" 2>/dev/null || echo "$1"); pkill -f "drive.py $UDID" 2>/dev/null || true
-         nohup python3 scripts/ios/drive.py "$UDID" "$from" "$1" "${2:-12}" >/dev/null 2>&1 &
+         nohup python3 scripts/ios/drive.py "$UDID" "$from" "$1" "${2:-12}" >> "results/$RUN/$WHO-gps.log" 2>&1 &
          echo "$1" > "$LAST"; echo "driving $from -> $1 (one fix every 2 s, in the background)" ;;
   arm) env WHO="$WHO" nohup python3 scripts/ios/arm.py "${1:?label}" "${2:-300}" "$PWD/results/$RUN/$WHO-arm.txt" >/dev/null 2>&1 &
        echo "armed '$1' on $WHO for ${2:-300} s (log: results/$RUN/$WHO-arm.txt)" ;;

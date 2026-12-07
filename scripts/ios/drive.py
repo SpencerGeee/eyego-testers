@@ -12,5 +12,8 @@ dist = 6371000 * math.hypot(math.radians(la2 - la1), math.radians(lo2 - lo1) * m
 steps = max(1, round(dist / speed / 2))
 for i in range(1, steps + 1):
     t = i / steps
-    subprocess.run(["xcrun", "simctl", "location", udid, "set", f"{la1 + (la2 - la1) * t:.6f},{lo1 + (lo2 - lo1) * t:.6f}"], check=False)
+    here = f"{la1 + (la2 - la1) * t:.6f},{lo1 + (lo2 - lo1) * t:.6f}"
+    rc = subprocess.run(["xcrun", "simctl", "location", udid, "set", here], check=False).returncode
+    # Ground truth for the server's [loc] lines: when the sim really got each step.
+    print(time.strftime("%H:%M:%S"), "drive", here, f"rc={rc}", flush=True)
     time.sleep(2)
