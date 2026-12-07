@@ -59,8 +59,10 @@ echo "both phones up at $(date +%T)"; sysctl -n vm.swapusage; memory_pressure | 
 # Driver tracking has been frozen in every run (native puck too). One narrow,
 # info-level stream of the driver's own CoreLocation client tells app bug
 # (fixes arrive, JS drops them) from simulator feed (no fixes after `drive`).
+# The subsystem == com.apple.CoreLocation filter matched nothing in 3 runs, so
+# match on "locat" in the app plus locationd lines that name the app.
 xcrun simctl spawn "$(cat "$EYEGO_TMP/udid_driver")" log stream --level debug --style compact \
-  --predicate 'process == "EyeGoDriver" AND subsystem BEGINSWITH "com.apple.CoreLocation"' \
+  --predicate '(process == "EyeGoDriver" AND (subsystem CONTAINS[c] "locat" OR eventMessage CONTAINS[c] "locat")) OR (process == "locationd" AND eventMessage CONTAINS[c] "eyego")' \
   > "results/$RUN/driver-corelocation.log" 2>&1 &
 sleep 10
 for w in rider driver; do bash scripts/eyego/phone.sh $w screen 00 >/dev/null 2>&1 || true; done  # size memos
