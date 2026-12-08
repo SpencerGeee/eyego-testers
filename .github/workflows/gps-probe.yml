@@ -1,0 +1,17 @@
+# Which simctl GPS method really streams into CoreLocation? (no app, no agent, ~15 min)
+#   gh workflow run gps-probe.yml
+name: GPS probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - run: bash scripts/ios/gps_probe.sh results/gps-probe
+      - run: cat results/gps-probe/SUMMARY.txt >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gps-probe, path: results/gps-probe }
