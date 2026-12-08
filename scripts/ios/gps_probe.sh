@@ -1,29 +1,26 @@
 #!/bin/bash
-# Which way of moving a simulator's GPS actually moves what CoreLocation streams?
-# Every EyeGo run froze the driver at its first simulated point (route `start`,
-# bare `set`, clear+`set` all failed: 48077077300 = 165 identical "next location").
-# One fresh sim per method (no carry-over), Maps open as the location client,
-# then count what locationd emitted. No app, no agent: ~15 min.
+# Which way of moving a simulator's GPS actually reaches a CLLocationManager delegate?
+# Every EyeGo run froze the driver's watch frames at the first simulated point while
+# getLastKnownPositionAsync was real (48077077300). locationd's own log redacts ll
+# (48133821126, 48147678625), so a tiny app (gpsprobe/) prints public coords instead.
+# One fresh sim per method, no EyeGo app, no agent.
 set -u
-OUT=${1:-results/gps-probe}; mkdir -p "$OUT"
+OUT=${1:-results/gps-probe}; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
+HERE=$(cd "$(dirname "$0")" && pwd)
 PTS=("5.6150,-0.1650" "5.6120,-0.1680" "5.6090,-0.1710" "5.6060,-0.1740" "5.6030,-0.1770" "5.6000,-0.1800")
+BID=com.eyego.gpsprobe
 
-fresh() {  # -> UDID of a booted sim with Maps open and allowed location
+APP="$OUT/GPSProbe.app"; mkdir -p "$APP"; cp "$HERE/gpsprobe/Info.plist" "$APP/"
+xcrun -sdk iphonesimulator swiftc -target "$(uname -m)-apple-ios17.0-simulator" \
+  "$HERE/gpsprobe/main.swift" -o "$APP/GPSProbe" || { echo "probe app failed to build" | tee "$OUT/SUMMARY.txt"; exit 1; }
+
+fresh() {  # -> UDID of a booted sim with the probe app running, boot point set
   local u; u=$(xcrun simctl create "probe-$1" "iPhone 16 Pro")
-  # Unredact ll in "@ClxSimulated ... ll, <lat>, <lng>" (48133821126: all <private>,
-  # `log config --mode private_data:on` is refused). Subsystem profile, before boot.
-  local lg=~/Library/Developer/CoreSimulator/Devices/$u/data/Library/Preferences/Logging/Subsystems
-  mkdir -p "$lg"
-  for s in com.apple.locationd.Position com.apple.locationd.Core; do
-    plutil -create xml1 "$lg/$s.plist"
-    plutil -insert DEFAULT-OPTIONS -dictionary "$lg/$s.plist"
-    plutil -insert DEFAULT-OPTIONS.Enable-Private-Data -bool YES "$lg/$s.plist"
-  done
   xcrun simctl boot "$u"; xcrun simctl bootstatus "$u" -b >/dev/null
-  xcrun simctl spawn "$u" log config --mode "private_data:on" 2>&1 | head -2 >&2 || true
-  xcrun simctl privacy "$u" grant location-always com.apple.Maps >/dev/null 2>&1 || true
+  xcrun simctl install "$u" "$APP"
+  xcrun simctl privacy "$u" grant location-always "$BID" >/dev/null 2>&1 || true
   xcrun simctl location "$u" set "${PTS[0]}"     # the "boot point", as the harness does
-  xcrun simctl launch "$u" com.apple.Maps >/dev/null; sleep 8
+  xcrun simctl launch --stdout="$OUT/$1.out" --stderr="$OUT/$1.err" "$u" "$BID" >/dev/null; sleep 10
   echo "$u"
 }
 
@@ -38,29 +35,29 @@ step() {  # method udid point
 
 report() {  # method udid start
   local log="$OUT/$1.log"
-  xcrun simctl spawn "$2" log show --info --style compact --start "$3" \
-    --predicate 'process == "locationd" AND (eventMessage CONTAINS "next location" OR eventMessage CONTAINS "@ClxSimulated")' \
-    > "$log" 2>&1 || true
-  # "next location" blobs and deltaDistance are blind (48133821126: set never logs a
-  # blob, deltaDistance is 0.0 on every simulated fix). Only distinct ll counts.
-  local fixes lls
-  fixes=$(grep -c "@ClxSimulated" "$log")
-  lls=$(grep "@ClxSimulated" "$log" | grep -o "ll, [^,]*, [^,]*" | sort -u | wc -l | tr -d ' ')
-  echo "$1: fixes=$fixes  distinct ll=$lls" | tee -a "$OUT/SUMMARY.txt"
-  grep "@ClxSimulated" "$log" | grep -o "ll, [^,]*, [^,]*" | uniq | head -8 | sed 's/^/    /' | tee -a "$OUT/SUMMARY.txt"
-  xcrun simctl io "$2" screenshot "$OUT/$1-end.png" >/dev/null 2>&1 || true  # Maps puck, if ll stays redacted
+  grep "GPSPROBE" "$OUT/$1.out" > "$log" 2>/dev/null           # print() lines, in order
+  [ -s "$log" ] || grep "GPSPROBE" "$OUT/$1.err" > "$log" 2>/dev/null   # NSLog to stderr
+  [ -s "$log" ] || xcrun simctl spawn "$2" log show --style compact --start "$3" \
+    --predicate 'process == "GPSProbe" AND eventMessage CONTAINS "GPSPROBE"' > "$log" 2>&1
+  local d c
+  d=$(grep -o "delegate#[0-9]* [-0-9.]*,[-0-9.]*" "$log" | awk '{print $2}' | sort -u | wc -l | tr -d ' ')
+  c=$(grep -o "cached [-0-9.]*,[-0-9.]*" "$log" | awk '{print $2}' | sort -u | wc -l | tr -d ' ')
+  echo "$1: delegate fixes=$(grep -c 'delegate#' "$log") distinct=$d | cached distinct=$c | auth: $(grep -o 'auth [0-9]' "$log" | tail -1) errors=$(grep -c 'GPSPROBE error' "$log")" | tee -a "$OUT/SUMMARY.txt"
+  echo "  delegate sequence:" | tee -a "$OUT/SUMMARY.txt"
+  grep -o "delegate#[0-9]* [-0-9.]*,[-0-9.]*\|restart" "$log" | awk '{print $NF}' | uniq -c | head -20 | sed 's/^/   /' | tee -a "$OUT/SUMMARY.txt"
+  echo "  cached sequence:" | tee -a "$OUT/SUMMARY.txt"
+  grep -o "cached [-0-9.]*,[-0-9.]*" "$log" | awk '{print $2}' | uniq -c | head -10 | sed 's/^/   /' | tee -a "$OUT/SUMMARY.txt"
   xcrun simctl shutdown "$2"; xcrun simctl delete "$2"
 }
 
 for m in plainset clearset kickset start; do
   u=$(fresh "$m" | tail -1); t0=$(date '+%Y-%m-%d %H:%M:%S')
-  xcrun simctl io "$u" screenshot "$OUT/$m-start.png" >/dev/null 2>&1 || true
   if [ "$m" = start ]; then
     xcrun simctl location "$u" clear
-    xcrun simctl location "$u" start --speed=40 "${PTS[@]:1}"; sleep 40
+    xcrun simctl location "$u" start --speed=40 "${PTS[@]:1}"; sleep 60
   else
-    for p in "${PTS[@]:1}"; do step "$m" "$u" "$p"; sleep 5; done
+    for p in "${PTS[@]:1}"; do step "$m" "$u" "$p"; sleep 12; done
   fi
   report "$m" "$u" "$t0"
 done
-echo "A method works if distinct ll > 1 and ll walks south-west. ll still <private>: compare *-start.png vs *-end.png." | tee -a "$OUT/SUMMARY.txt"
+echo "A method works if delegate coords walk 5.615,-0.165 -> 5.600,-0.180. Delegate stuck but cached moving = replay in the delegate path (EyeGo's symptom)." | tee -a "$OUT/SUMMARY.txt"
