@@ -56,18 +56,17 @@ boot rider "iPhone SE (3rd generation)" 5.6220,-0.1735 & r=$!
 boot driver "iPhone 16 Pro" 5.6150,-0.1650 & d=$!
 wait "$r" "$d"
 echo "both phones up at $(date +%T)"; sysctl -n vm.swapusage; memory_pressure | tail -1
-# Driver tracking has been frozen in every run (native puck too). One narrow,
-# info-level stream of the driver's own CoreLocation client tells app bug
-# (fixes arrive, JS drops them) from simulator feed (no fixes after `drive`).
-# The subsystem == com.apple.CoreLocation filter matched nothing in 3 runs, so
-# match on "locat" in the app plus locationd lines that name the app.
-xcrun simctl spawn "$(cat "$EYEGO_TMP/udid_driver")" log stream --level debug --style compact \
-  --predicate '(process == "EyeGoDriver" AND (subsystem CONTAINS[c] "locat" OR eventMessage CONTAINS[c] "locat")) OR (process == "locationd" AND eventMessage CONTAINS[c] "eyego")' \
-  > "results/$RUN/driver-corelocation.log" 2>&1 &
 sleep 10
 for w in rider driver; do bash scripts/eyego/phone.sh $w screen 00 >/dev/null 2>&1 || true; done  # size memos
 
 collect_crashes() {
+  # Driver CoreLocation, read ONCE after the run: a live --level debug stream with
+  # eventMessage CONTAINS starved the runner (run 47910801911 timed out, lost all
+  # results). Tells app bug (fixes reach the app, JS drops them) from simulator
+  # feed (no fixes after drive).
+  xcrun simctl spawn "$(cat "$EYEGO_TMP/udid_driver")" log show --last 4h --info --style compact \
+    --predicate '(process == "EyeGoDriver" AND (subsystem CONTAINS[c] "locat" OR category CONTAINS[c] "locat" OR eventMessage CONTAINS[c] "locat")) OR (process == "locationd" AND eventMessage CONTAINS[c] "eyego")' \
+    2>&1 | tail -n 50000 > "results/$RUN/driver-corelocation.log" || true
   mkdir -p "results/$RUN/crashes"
   find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$EYEGO_TMP/udid_rider" -exec cp {} "results/$RUN/crashes/" \; 2>/dev/null
   echo "crash reports: $(ls "results/$RUN/crashes" | wc -l)"
