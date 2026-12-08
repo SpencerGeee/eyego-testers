@@ -4,11 +4,12 @@ name: GPS probe
 on: workflow_dispatch
 jobs:
   probe:
-    runs-on: macos-15
+    runs-on: macos-15-intel   # arm64 Macs were out of capacity (48126778804 never got a runner); probe installs no app
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - run: xcodebuild -version; xcrun simctl list runtimes | tail -3
       - run: bash scripts/ios/gps_probe.sh results/gps-probe
       - run: cat results/gps-probe/SUMMARY.txt >> "$GITHUB_STEP_SUMMARY"
         if: always()
