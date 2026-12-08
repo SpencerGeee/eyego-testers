@@ -10,9 +10,17 @@ PTS=("5.6150,-0.1650" "5.6120,-0.1680" "5.6090,-0.1710" "5.6060,-0.1740" "5.6030
 
 fresh() {  # -> UDID of a booted sim with Maps open and allowed location
   local u; u=$(xcrun simctl create "probe-$1" "iPhone 16 Pro")
+  # Unredact ll in "@ClxSimulated ... ll, <lat>, <lng>" (48133821126: all <private>,
+  # `log config --mode private_data:on` is refused). Subsystem profile, before boot.
+  local lg=~/Library/Developer/CoreSimulator/Devices/$u/data/Library/Preferences/Logging/Subsystems
+  mkdir -p "$lg"
+  for s in com.apple.locationd.Position com.apple.locationd.Core; do
+    plutil -create xml1 "$lg/$s.plist"
+    plutil -insert DEFAULT-OPTIONS -dictionary "$lg/$s.plist"
+    plutil -insert DEFAULT-OPTIONS.Enable-Private-Data -bool YES "$lg/$s.plist"
+  done
   xcrun simctl boot "$u"; xcrun simctl bootstatus "$u" -b >/dev/null
-  # Unredact ll in "@ClxSimulated ... ll, <lat>, <lng>" if the sim allows it.
-  xcrun simctl spawn "$u" log config --mode "private_data:on" >/dev/null 2>&1 || true
+  xcrun simctl spawn "$u" log config --mode "private_data:on" 2>&1 | head -2 >&2 || true
   xcrun simctl privacy "$u" grant location-always com.apple.Maps >/dev/null 2>&1 || true
   xcrun simctl location "$u" set "${PTS[0]}"     # the "boot point", as the harness does
   xcrun simctl launch "$u" com.apple.Maps >/dev/null; sleep 8
@@ -33,17 +41,20 @@ report() {  # method udid start
   xcrun simctl spawn "$2" log show --info --style compact --start "$3" \
     --predicate 'process == "locationd" AND (eventMessage CONTAINS "next location" OR eventMessage CONTAINS "@ClxSimulated")' \
     > "$log" 2>&1 || true
-  local blobs fixes moved
-  blobs=$(grep "next location" "$log" | grep -o "'.*'" | sort -u | wc -l | tr -d ' ')
+  # "next location" blobs and deltaDistance are blind (48133821126: set never logs a
+  # blob, deltaDistance is 0.0 on every simulated fix). Only distinct ll counts.
+  local fixes lls
   fixes=$(grep -c "@ClxSimulated" "$log")
-  moved=$(grep "@ClxSimulated" "$log" | grep -o "deltaDistance, [0-9.]*" | grep -vc "deltaDistance, 0.0$")
-  echo "$1: next-location distinct=$blobs/$(grep -c 'next location' "$log")  fixes=$fixes  deltaDistance>0=$moved" | tee -a "$OUT/SUMMARY.txt"
+  lls=$(grep "@ClxSimulated" "$log" | grep -o "ll, [^,]*, [^,]*" | sort -u | wc -l | tr -d ' ')
+  echo "$1: fixes=$fixes  distinct ll=$lls" | tee -a "$OUT/SUMMARY.txt"
   grep "@ClxSimulated" "$log" | grep -o "ll, [^,]*, [^,]*" | uniq | head -8 | sed 's/^/    /' | tee -a "$OUT/SUMMARY.txt"
+  xcrun simctl io "$2" screenshot "$OUT/$1-end.png" >/dev/null 2>&1 || true  # Maps puck, if ll stays redacted
   xcrun simctl shutdown "$2"; xcrun simctl delete "$2"
 }
 
 for m in plainset clearset kickset start; do
   u=$(fresh "$m" | tail -1); t0=$(date '+%Y-%m-%d %H:%M:%S')
+  xcrun simctl io "$u" screenshot "$OUT/$m-start.png" >/dev/null 2>&1 || true
   if [ "$m" = start ]; then
     xcrun simctl location "$u" clear
     xcrun simctl location "$u" start --speed=40 "${PTS[@]:1}"; sleep 40
@@ -52,4 +63,4 @@ for m in plainset clearset kickset start; do
   fi
   report "$m" "$u" "$t0"
 done
-echo "A method works if distinct > 1 and deltaDistance>0 > 0 (and ll walks south-west)."
+echo "A method works if distinct ll > 1 and ll walks south-west. ll still <private>: compare *-start.png vs *-end.png." | tee -a "$OUT/SUMMARY.txt"

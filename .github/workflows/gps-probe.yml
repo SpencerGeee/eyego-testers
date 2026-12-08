@@ -5,7 +5,7 @@ on: workflow_dispatch
 jobs:
   probe:
     runs-on: macos-15-intel   # arm64 Macs were out of capacity (48126778804 never got a runner); probe installs no app
-    timeout-minutes: 40
+    timeout-minutes: 75   # Intel sim boot ~10 min x 4 fresh sims (48133821126 hit 40 before `start`)
     steps:
       - uses: actions/checkout@v4
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
