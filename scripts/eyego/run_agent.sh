@@ -64,9 +64,16 @@ collect_crashes() {
   # eventMessage CONTAINS starved the runner (run 47910801911 timed out, lost all
   # results). Tells app bug (fixes reach the app, JS drops them) from simulator
   # feed (no fixes after drive).
-  xcrun simctl spawn "$(cat "$EYEGO_TMP/udid_driver")" log show --last 4h --info --style compact \
-    --predicate '(process == "EyeGoDriver" AND (subsystem CONTAINS[c] "locat" OR category CONTAINS[c] "locat" OR eventMessage CONTAINS[c] "locat")) OR (process == "locationd" AND eventMessage CONTAINS[c] "eyego")' \
-    2>&1 | tail -n 50000 > "results/$RUN/driver-corelocation.log" || true
+  # Only the 20 min after the first `drive`: `--last 4h` never finished on the
+  # loaded runner (run 47968181986, collect killed at 8 min, no log at all).
+  local t0
+  t0=$(awk '$2 == "drive" {print $1; exit}' "results/$RUN/driver-gps.log" 2>/dev/null)
+  if [ -n "$t0" ]; then
+    xcrun simctl spawn "$(cat "$EYEGO_TMP/udid_driver")" log show --info --style compact \
+      --start "$(date +%F) $t0" --end "$(date -j -v+20M -f '%Y-%m-%d %H:%M:%S' "$(date +%F) $t0" '+%Y-%m-%d %H:%M:%S')" \
+      --predicate '(process == "EyeGoDriver" AND (subsystem CONTAINS[c] "locat" OR category CONTAINS[c] "locat" OR eventMessage CONTAINS[c] "locat")) OR process == "locationd"' \
+      2>&1 | tail -n 50000 > "results/$RUN/driver-corelocation.log" || true
+  fi
   mkdir -p "results/$RUN/crashes"
   find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer "$EYEGO_TMP/udid_rider" -exec cp {} "results/$RUN/crashes/" \; 2>/dev/null
   echo "crash reports: $(ls "results/$RUN/crashes" | wc -l)"
@@ -107,9 +114,32 @@ fi
       top -l 1 -n 8 -o mem -stats command,cpu,mem | tail -9; echo; } >> "results/$RUN/load.txt" 2>&1
     sleep 300
   done ) &
-claude -p "Read briefs/eyego-common.md, then briefs/eyego-$RUN.md, and do the whole mission. RUN=$RUN. Both simulators are booted and both apps are open. Use only scripts/eyego/phone.sh." \
-  --model "${MODEL:-opus}" --max-turns 1500 --output-format json \
-  --allowedTools "Bash(bash scripts/eyego/phone.sh:*),Bash(sleep:*),Bash(ls:*),Bash(cat:*),Read,Write,Edit" \
-  > "results/$RUN/agent-output.json" 2> "results/$RUN/agent-errors.txt"
-echo "Agent finished (exit $?): $(ls results/$RUN/rider | wc -l) rider + $(ls results/$RUN/driver | wc -l) driver files"
+# The agent stops on its own at AGENT_MIN, so collect_crashes still runs with the
+# sims up (run 47968181986: the step cap killed it, no CoreLocation log). A stream
+# quiet for 30 min is a stuck agent (that run: silent 03:08 -> 05:20, steps 9-12
+# never done): kill it and start a fresh one that resumes from progress.md.
+# stream-json, so the transcript survives a kill (json was written only at exit).
+deadline=$(( $(date +%s) + ${AGENT_MIN:-255} * 60 ))
+out="results/$RUN/agent-output.json"
+prompt="Read briefs/eyego-common.md, then briefs/eyego-$RUN.md, and do the whole mission. RUN=$RUN. Both simulators are booted and both apps are open. Use only scripts/eyego/phone.sh."
+for attempt in 1 2 3; do
+  echo "agent attempt $attempt at $(date +%T)" | tee -a "$out"
+  claude -p "$prompt" --model "${MODEL:-opus}" --max-turns 1500 --output-format stream-json --verbose \
+    --allowedTools "Bash(bash scripts/eyego/phone.sh:*),Bash(sleep:*),Bash(ls:*),Bash(cat:*),Read,Write,Edit" \
+    < /dev/null >> "$out" 2>> "results/$RUN/agent-errors.txt" &
+  pid=$! why=""
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 60
+    now=$(date +%s)
+    if [ "$now" -ge "$deadline" ]; then why=deadline
+    elif [ $(( now - $(stat -f %m "$out") )) -gt 1800 ]; then why="no output for 30 min"; fi
+    [ -n "$why" ] && { echo "watchdog: stopping agent ($why) at $(date +%T)" | tee -a "$out"; pkill -P "$pid"; kill "$pid"; break; }
+  done
+  wait "$pid"; echo "Agent attempt $attempt ended (exit $?${why:+, $why}): $(ls results/$RUN/rider | wc -l) rider + $(ls results/$RUN/driver | wc -l) driver files"
+  # Resume only a stuck agent with time left; one that finished on its own is done.
+  [ "$why" = "no output for 30 min" ] && [ $(( deadline - $(date +%s) )) -gt 1200 ] || break
+  prompt="Read briefs/eyego-common.md, then briefs/eyego-$RUN.md. RUN=$RUN. A previous agent did part of this mission and got stuck. Read results/$RUN/progress.md and results/$RUN/findings.json first: do NOT redo [x] scenarios, carry on from the first [~] or [ ] one. Keep every existing finding (append, next id) and keep screenshot numbers above the highest already in results/$RUN/rider and results/$RUN/driver. Both apps may be in any state: look first. Use only scripts/eyego/phone.sh."
+done
 collect_crashes
+# Free the runner for encrypt/upload: booted sims kept even post-checkout at 9 min.
+xcrun simctl shutdown all 2>/dev/null || true

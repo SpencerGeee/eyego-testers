@@ -165,10 +165,13 @@ if want == "swipe to accept" and os.environ.get("ARM_ACCEPT", "api") == "api":
             say("offer screenshot still pending; accepting anyway (the shot may show the trip screen)")
         left = ((offer.get("expiresAtServerMs") or 0) - time.time() * 1000) / 1000
         status, text = api_accept(driver_id, offer)
+        # Both ends: run 47968181986's accept took 80 s, so "87 s left" (at send)
+        # was read as the card's clock being wrong when it was right.
+        left = f"{left:.0f} s left when sent, {((offer.get('expiresAtServerMs') or 0) - time.time() * 1000) / 1000:.0f} s when answered"
         if 200 <= status < 300:
-            say(f"ACCEPTED via API (harness, not the slider) trip {offer['tripId']} with {left:.0f} s left: HTTP {status}")
+            say(f"ACCEPTED via API (harness, not the slider) trip {offer['tripId']} with {left}: HTTP {status}")
             sys.exit(0)
-        say(f"API accept refused for trip {offer.get('tripId')} ({left:.0f} s left): HTTP {status} {text}")
+        say(f"API accept refused for trip {offer.get('tripId')} ({left}): HTTP {status} {text}")
     say("timed out: no offer accepted")
     sys.exit(1)
 
