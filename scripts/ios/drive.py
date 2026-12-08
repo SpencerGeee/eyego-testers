@@ -13,6 +13,10 @@ steps = max(1, round(dist / speed / 2))
 for i in range(1, steps + 1):
     t = i / steps
     here = f"{la1 + (la2 - la1) * t:.6f},{lo1 + (lo2 - lo1) * t:.6f}"
+    # clear first: each bare set APPENDS to locationd's simulation list and replays
+    # its first entry, so every fix stayed at the boot point (run 48041360857
+    # driver-corelocation.log: 181 sets, 181 byte-identical "next location").
+    subprocess.run(["xcrun", "simctl", "location", udid, "clear"], check=False)
     rc = subprocess.run(["xcrun", "simctl", "location", udid, "set", here], check=False).returncode
     # Ground truth for the server's [loc] lines: when the sim really got each step.
     print(time.strftime("%H:%M:%S"), "drive", here, f"rc={rc}", flush=True)
