@@ -6,7 +6,7 @@
 # then count what locationd emitted. No app, no agent: ~15 min.
 set -u
 OUT=${1:-results/gps-probe}; mkdir -p "$OUT"
-PTS=(5.6150,-0.1650 5.6120,-0.1680 5.6090,-0.1710 5.6060,-0.1740 5.6030,-0.1770 5.6000,-0.1800)
+PTS=("5.6150,-0.1650" "5.6120,-0.1680" "5.6090,-0.1710" "5.6060,-0.1740" "5.6030,-0.1770" "5.6000,-0.1800")
 
 fresh() {  # -> UDID of a booted sim with Maps open and allowed location
   local u; u=$(xcrun simctl create "probe-$1" "iPhone 16 Pro")
