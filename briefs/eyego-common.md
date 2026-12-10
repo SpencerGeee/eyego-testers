@@ -12,7 +12,7 @@ phone) is a bug. Comparing the two phones is your edge: what one phone does, the
 
 ## The two phones (both already booted, both apps open)
 - `rider`: iPhone SE (3rd gen), 375x667 pt, the smallest supported screen. App `com.eyego.rider`.
-- `driver`: iPhone 16 Pro. App `com.eyego.driver`.
+- `driver`: iPhone 11 (6.1", 2x; `DRIVER_DEVICE` overrides). App `com.eyego.driver`.
 
 ## Tools (only this one, phone name always first)
 ```

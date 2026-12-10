@@ -1,5 +1,5 @@
 # EyeGo: ONE Claude agent drives the rider app (iPhone SE) and the driver app
-# (iPhone 16 Pro) side by side, against a fresh backend on the same Mac.
+# (iPhone 11 by default) side by side, against a fresh backend on the same Mac.
 #   gh workflow run eyego.yml -f run=core-ride
 # Results are encrypted with your key: bash scripts/collect.sh <run id>
 name: EyeGo agent test

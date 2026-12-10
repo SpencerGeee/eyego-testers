@@ -53,6 +53,6 @@ npx prisma migrate deploy >/dev/null
 nohup npm start > "$GITHUB_WORKSPACE/$RUN_DIR/api.log" 2>&1 &
 # Postgres died mid-run in 46750844551 (01:18, every query after = "Can't reach"),
 # which stranded scenarios 10-12. Restart it and leave a trace of when.
-nohup bash -c 'while sleep 20; do pg_isready -q || { echo "$(date +%T) postgres down, restarting"; brew services restart postgresql@17; }; done'   >> "$GITHUB_WORKSPACE/$RUN_DIR/pg-watchdog.log" 2>&1 &
+nohup bash -c 'while sleep 20; do pg_isready -q -d postgres || { echo "$(date +%T) postgres down, restarting"; brew services restart postgresql@17; }; done'   >> "$GITHUB_WORKSPACE/$RUN_DIR/pg-watchdog.log" 2>&1 &
 for _ in $(seq 1 60); do curl -sf http://localhost:5020/health >/dev/null && { echo "API up"; exit 0; }; sleep 2; done
 echo "::error::API did not come up (see api.log in the encrypted results)"; exit 1

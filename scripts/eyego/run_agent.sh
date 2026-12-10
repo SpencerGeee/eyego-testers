@@ -4,6 +4,9 @@
 set -uo pipefail
 mkdir -p "results/$RUN/rider" "results/$RUN/driver"
 defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+# Low render quality: two Metal map surfaces on a 3-core, 7 GB runner swapped
+# 0.6-1.9 GB for the whole of run 48448317364 (load 350-430, 6 scenarios lost).
+defaults write com.apple.iphonesimulator GraphicsQualityOverride -int 10
 
 boot() {  # boot <who> <model> <lat,lng>
   local who=$1 udid prefs
@@ -53,7 +56,10 @@ boot() {  # boot <who> <model> <lat,lng>
 # Both at once: a fresh simulator takes ~8 min to boot twice on the runner.
 sudo mdutil -a -i off >/dev/null 2>&1 || true   # host Spotlight indexing every new sim file
 boot rider "iPhone SE (3rd generation)" 5.6220,-0.1735 & r=$!
-boot driver "iPhone 16 Pro" 5.6150,-0.1650 & d=$!
+# Driver on a 2x 6.1" phone: the 3x iPhone 16 Pro rendered ~2x the pixels of
+# every frame and screenshot on a memory-starved runner (run 48448317364).
+# DRIVER_DEVICE="iPhone 16 Pro" to test the big 3x layout.
+boot driver "${DRIVER_DEVICE:-iPhone 11}" 5.6150,-0.1650 & d=$!
 wait "$r" "$d"
 echo "both phones up at $(date +%T)"; sysctl -n vm.swapusage; memory_pressure | tail -1
 sleep 10
