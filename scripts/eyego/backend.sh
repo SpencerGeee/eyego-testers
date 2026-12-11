@@ -40,10 +40,14 @@ CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-placeholder}
 DRIVER_REQUIRED_WALLET_TO_GO_ONLINE=0
 DRIVER_REQUIRED_WALLET_TO_GO_ONLINE_PESEWAS=0
 # The agent needs 30-120 s per phone action; the real 45 s offer countdown and
-# 5-min search lapse before it can tap Accept (run 45194827633). Max allowed values.
-DISPATCH_OFFER_TTL_SECONDS=120
+# 5-min search lapse before it can tap Accept (run 45194827633). Plain env vars
+# are not capped by the console's min/max. Run 48542700642: at load 430-700 a
+# tap took up to 60 s and 120 s offers expired before Pass/offline landed.
+DISPATCH_OFFER_TTL_SECONDS=240
 DISPATCH_OFFER_ACK_GRACE_SECONDS=60
-DISPATCH_SEARCH_TIMEOUT_SECONDS=600
+DISPATCH_SEARCH_TIMEOUT_SECONDS=1200
+# A roster, so SOS pages someone (dev SMS = logged "[DEV] SMS skipped", counted sent).
+SOS_ONCALL_PHONES=+233200000099
 EOF
 # Missing secrets arrive as EMPTY env vars, and dotenv never overrides an existing
 # var, so the .env placeholders would be ignored. .env is the only source from here.

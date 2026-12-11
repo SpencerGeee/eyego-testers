@@ -17,7 +17,10 @@ happy path works on this build, then:
    re-dispatched or sent home? Driver back online?
 6. **Rider no-show.** Driver arrives and waits; find the no-show/wait timer and use it. Rider phone:
    what is shown? Any fee?
-7. **Wrong PIN, repeatedly.** 3+ wrong boarding PINs: lockout? message? can the right PIN still work?
+7. **Wrong PIN, repeatedly.** The boarding PIN is opt-in: on the rider turn on Profile → Safety →
+   "Verify my ride" FIRST, then book. The rider screen shows a 4-digit code; on the driver enter 3+
+   wrong PINs: lockout? message? Then the right PIN: does it still work? Also try the rider's
+   "Board this bus" with wrong 4-character codes (error shown? lockout after 5?).
 8. **Rider cancels mid-trip** (after boarding) if the app allows it; otherwise note that it does not.
 9. **SOS.** Rider SOS mid-trip: every option on the screen, emergency contacts flow (add a contact
    if asked), what the driver phone sees (should NOT alarm the driver in a way that endangers the
@@ -32,5 +35,9 @@ happy path works on this build, then:
     and Accept (duplicate trips?), rapid back taps during transitions.
 14. **Location jumps.** Teleport the driver far away (5.6037,-0.1870 then 6.6885,-1.6244 Kumasi)
     mid en-route. Teleport the rider while searching. What do ETAs and maps show?
+
+Timing on this build: an offer stays on the driver for 4 minutes and a search lasts 20 minutes, so
+a slow host still has time to Pass, go offline with an offer showing, or let one lapse. Scenarios 2, 7,
+12 and 13 were only partly covered last run: give them their full steps this time.
 
 Use leftover budget to retry anything that left a phone in a weird state.
