@@ -15,8 +15,13 @@ name: Rider signs up (200000001, Ama Owusu)
 - inputText: ${maestro.copiedText}
 - tapOn: "Full name"
 - inputText: "Ama Owusu"
+- tapOn: "Date of birth.*"
+- inputText: "01012000"
 - hideKeyboard
-- tapOn: { text: "Skip profile setup", optional: true }
+- tapOn: { text: "Done", optional: true }
+# Fill the profile, don't skip it: a skipped profile is asked for again on every
+# launch (core-ride 49154939407 relaunched onto "Create your account").
+- tapOn: "Continue"
 # New rider: intro after the profile step, then home.
 - extendedWaitUntil: { visible: { text: "Start riding" }, timeout: 20000 }
 - repeat:
