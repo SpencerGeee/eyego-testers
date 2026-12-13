@@ -130,12 +130,28 @@ fi
 # quiet for 30 min is a stuck agent (that run: silent 03:08 -> 05:20, steps 9-12
 # never done): kill it and start a fresh one that resumes from progress.md.
 # stream-json, so the transcript survives a kill (json was written only at exit).
+# Token guard: an agent on an overloaded host burns the user's Claude usage at
+# 2-30 min per action and still ends partial (run 48800193401: load 400-900, ~46%
+# of a week's usage). Wait up to 20 min for the 5-min load to settle; if it never
+# does, stop here with no agent and no Claude usage. LOAD_GATE=0 turns it off.
+gate=${LOAD_GATE:-150}
+if [ "$gate" -gt 0 ]; then
+  for _ in $(seq 1 20); do
+    l5=$(sysctl -n vm.loadavg | awk '{printf "%d", $3}')
+    [ "$l5" -lt "$gate" ] && break
+    echo "$(date +%T) load5 $l5 >= $gate, waiting" | tee -a "results/$RUN/launch.txt"; sleep 60
+  done
+  if [ "$l5" -ge "$gate" ]; then
+    echo "HOST OVERLOADED: load5 $l5 >= $gate after 20 min. Agent NOT started (no Claude usage). Re-run the job." | tee -a "results/$RUN/launch.txt"
+    collect_crashes; exit 1
+  fi
+fi
 deadline=$(( $(date +%s) + ${AGENT_MIN:-255} * 60 ))
 out="results/$RUN/agent-output.json"
 prompt="Read briefs/eyego-common.md, then briefs/eyego-$RUN.md, and do the whole mission. RUN=$RUN. Both simulators are booted and both apps are open. Use only scripts/eyego/phone.sh."
 for attempt in 1 2 3; do
   echo "agent attempt $attempt at $(date +%T)" | tee -a "$out"
-  claude -p "$prompt" --model "${MODEL:-opus}" --max-turns 1500 --output-format stream-json --verbose \
+  claude -p "$prompt" --model "${MODEL:-opus}" --max-turns "${MAX_TURNS:-700}" --output-format stream-json --verbose \
     --allowedTools "Bash(bash scripts/eyego/phone.sh:*),Bash(sleep:*),Bash(ls:*),Bash(cat:*),Read,Write,Edit" \
     < /dev/null >> "$out" 2>> "results/$RUN/agent-errors.txt" &
   pid=$! why=""
