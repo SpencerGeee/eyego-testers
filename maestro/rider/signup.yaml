@@ -9,12 +9,12 @@ name: Rider signs up (200000001, Ama Owusu)
 - hideKeyboard
 - tapOn: "Continue"
 # Test build shows the OTP on screen; copy it and type it.
-- extendedWaitUntil: { visible: { text: "\\d{6}" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { text: "Verification code.*" }, timeout: 30000 }
 - copyTextFrom: { text: "\\d{6}" }
-- tapOn: { label: "Verification code, six digits" }
+- tapOn: { text: "Verification code.*" }
 - inputText: ${maestro.copiedText}
 - tapOn: "Full name"
 - inputText: "Ama Owusu"
 - hideKeyboard
-- tapOn: { label: "Skip profile setup", optional: true }
+- tapOn: { text: "Skip profile setup", optional: true }
 - takeScreenshot: rider-after-signup
