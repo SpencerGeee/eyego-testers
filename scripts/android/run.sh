@@ -12,6 +12,12 @@ suite=${1:?suite}
 out="results/$RUN"; mkdir -p "$out"
 dev() { [ "$1" = driver ] && echo emulator-5556 || echo emulator-5554; }
 n=0; fail=0
+# Live GPS: a real phone keeps reporting; one fix at boot was missed by the app
+# ("We don't have a pin for your pickup yet", core-ride 49155931174). Re-send each
+# phone's current point every 3 s; `gps` steps just change the point.
+echo "5.6220 -0.1735" > "$out/.gps-rider"; echo "5.6150 -0.1650" > "$out/.gps-driver"
+( while :; do for w in rider driver; do read -r la ln < "$out/.gps-$w"; adb -s "$(dev $w)" emu geo fix "$ln" "$la" >/dev/null 2>&1 < /dev/null; done; sleep 3; done ) &
+gps_pid=$!; trap 'kill $gps_pid 2>/dev/null' EXIT
 while read -r -u 3 kind a rest; do   # fd 3: adb/maestro must not eat the suite from stdin
   [ -z "$kind" ] || [ "${kind:0:1}" = "#" ] && continue
   n=$((n + 1)); step="$(printf %02d $n)-$kind-$(basename "${a:-x}" .yaml)"
@@ -24,7 +30,7 @@ while read -r -u 3 kind a rest; do   # fd 3: adb/maestro must not eat the suite 
       secs=90; label=$rest; last=${rest##* }
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
       node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1; ok=$? ;;
-    gps) read -r lat lng <<< "$rest"; adb -s "$(dev "$a")" emu geo fix "$lng" "$lat" > "$out/$step.log" 2>&1; ok=$? ;;
+    gps) echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log"; ok=0 ;;
     db) bash scripts/android/db.sh "$a" > "$out/$step.log" 2>&1; ok=$? ;;
     sleep) sleep "$a"; ok=0 ;;
     *) echo "unknown step kind: $kind" > "$out/$step.log"; ok=1 ;;
