@@ -132,23 +132,26 @@ fi
 # stream-json, so the transcript survives a kill (json was written only at exit).
 # Token guard: an agent on an overloaded host burns the user's Claude usage at
 # 2-30 min per action and still ends partial (run 48800193401: load 400-900, ~46%
-# of a week's usage). Wait up to 20 min for the 5-min load to settle; if it never
-# does, stop here with no agent and no Claude usage. LOAD_GATE=0 turns it off.
-gate=${LOAD_GATE:-150}
+# of a week's usage). Gate on what the agent feels: one driver screenshot + element
+# list. vm.loadavg on these VMs is junk (run 49139127693: "5-min" load 983 -> <150 in
+# 60 s). Up to 20 min for it to get under GATE_SECS; if never, no agent, no Claude
+# usage. GATE_SECS=0 turns it off.
+gate=${GATE_SECS:-45}
 if [ "$gate" -gt 0 ]; then
   for _ in $(seq 1 20); do
-    l5=$(sysctl -n vm.loadavg | awk '{printf "%d", $3}')
-    [ "$l5" -lt "$gate" ] && break
-    echo "$(date +%T) load5 $l5 >= $gate, waiting" | tee -a "results/$RUN/launch.txt"; sleep 60
+    s=$(date +%s); bash scripts/eyego/phone.sh driver screen 00 >/dev/null 2>&1; took=$(( $(date +%s) - s ))
+    [ "$took" -lt "$gate" ] && break
+    echo "$(date +%T) screenshot ${took}s >= ${gate}s, waiting" | tee -a "results/$RUN/launch.txt"; sleep 30
   done
-  if [ "$l5" -ge "$gate" ]; then
-    echo "HOST OVERLOADED: load5 $l5 >= $gate after 20 min. Agent NOT started (no Claude usage). Re-run the job." | tee -a "results/$RUN/launch.txt"
+  echo "gate: screenshot ${took}s, load $(sysctl -n vm.loadavg)" | tee -a "results/$RUN/launch.txt"
+  if [ "$took" -ge "$gate" ]; then
+    echo "HOST TOO SLOW: screenshot ${took}s >= ${gate}s after 20 tries. Agent NOT started (no Claude usage). Re-run the job." | tee -a "results/$RUN/launch.txt"
     collect_crashes; exit 1
   fi
 fi
 deadline=$(( $(date +%s) + ${AGENT_MIN:-255} * 60 ))
 out="results/$RUN/agent-output.json"
-prompt="Read briefs/eyego-common.md, then briefs/eyego-$RUN.md, and do the whole mission. RUN=$RUN. Both simulators are booted and both apps are open. Use only scripts/eyego/phone.sh."
+prompt="Read briefs/eyego-common.md, then briefs/eyego-$RUN.md, and do the whole mission. RUN=$RUN. Both simulators are booted and both apps are open. Use only scripts/eyego/phone.sh. RUN is already exported and results/$RUN exists: run every phone command exactly as 'bash scripts/eyego/phone.sh rider|driver ...', one per Bash call, with no env prefix (no RUN=...), no cd, no mkdir, no && or ; chaining, or the shell refuses it (run 49139127693 gave up after 3 refusals)."
 for attempt in 1 2 3; do
   echo "agent attempt $attempt at $(date +%T)" | tee -a "$out"
   claude -p "$prompt" --model "${MODEL:-opus}" --max-turns "${MAX_TURNS:-700}" --output-format stream-json --verbose \
