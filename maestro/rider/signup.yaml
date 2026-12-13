@@ -17,4 +17,13 @@ name: Rider signs up (200000001, Ama Owusu)
 - inputText: "Ama Owusu"
 - hideKeyboard
 - tapOn: { text: "Skip profile setup", optional: true }
-- takeScreenshot: rider-after-signup
+# New rider: intro after the profile step, then home.
+- extendedWaitUntil: { visible: { text: "Start riding" }, timeout: 20000 }
+- repeat:
+    while: { visible: { text: "Start riding" } }
+    times: 8
+    commands:
+      - tapOn: "Start riding"
+- assertNotVisible: { text: "Start riding" }
+- assertNotVisible: { text: "Phone number" }
+- takeScreenshot: rider-home

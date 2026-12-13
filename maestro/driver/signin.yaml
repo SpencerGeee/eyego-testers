@@ -11,6 +11,8 @@ name: Seeded driver signs in (240000001) and goes online
 - tapOn: { text: "Enter the code" }
 - inputText: ${maestro.copiedText}
 - extendedWaitUntil: { notVisible: { text: "Enter the code" }, timeout: 30000 }
+- tapOn: { text: "I agree", optional: true }
+- assertNotVisible: { text: "Before you continue" }
 - takeScreenshot: driver-home
 - tapOn: { text: "(?i).*go online.*", optional: true }
 - takeScreenshot: driver-online
