@@ -1,0 +1,86 @@
+# Scripted EyeGo tests on two Android emulators (rider + driver) on a free Linux
+# runner. Maestro flows, no Claude: costs no usage, same answer every run.
+# The AI agent (eyego.yml) is for exploring AFTER this is green.
+name: EyeGo Android (scripted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Which flow suite (maestro/suites/<suite>.txt)
+        type: choice
+        options: [smoke]   # things-wrong-a once smoke is green
+        default: smoke
+      ref:
+        description: EyeGo-V2 branch or SHA to test
+        default: main
+      apks_from_run:
+        description: Reuse both apks from this earlier run id (skips the ~30 min build). Empty = build.
+        default: ''
+
+jobs:
+  build-rider:
+    if: inputs.apks_from_run == ''
+    uses: SpencerGeee/EyeGo-V2/.github/workflows/android-apk.yml@main
+    with: { app: rider, api-url: 'http://10.0.2.2:5020/v1', architecture: x86_64, ref: "${{ inputs.ref }}" }
+  build-driver:
+    if: inputs.apks_from_run == ''
+    uses: SpencerGeee/EyeGo-V2/.github/workflows/android-apk.yml@main
+    with: { app: driver, api-url: 'http://10.0.2.2:5020/v1', architecture: x86_64, ref: "${{ inputs.ref }}" }
+
+  test:
+    needs: [build-rider, build-driver]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      RUN: android-${{ inputs.suite }}
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/eyego
+      OFFER_TTL: '90'   # scripted taps are fast; scenario 3 waits this out
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: eyego }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: SpencerGeee/EyeGo-V2, ref: "${{ inputs.ref }}", path: eyego }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "eyego-*-apk"
+          path: dl
+          run-id: ${{ inputs.apks_from_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Backend (API on :5020, DB + Redis are service containers)
+        env:
+          MAPBOX_SECRET_TOKEN: ${{ secrets.MAPBOX_SECRET_TOKEN }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
+        run: bash scripts/eyego/backend.sh
+      - name: Seed driver
+        run: node scripts/eyego/seed.mjs
+      - name: Emulators (rider 5554, driver 5556) + apps
+        run: bash scripts/android/emulators.sh
+      - name: Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Flows
+        run: bash scripts/android/run.sh "${{ inputs.suite }}"
+      - name: Encrypt results
+        if: always()
+        run: |
+          adb -s emulator-5554 logcat -d > "results/$RUN/rider-logcat.txt" 2>/dev/null || true
+          adb -s emulator-5556 logcat -d > "results/$RUN/driver-logcat.txt" 2>/dev/null || true
+          bash scripts/encrypt_results.sh "eyego-$RUN"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "results-eyego-android-${{ inputs.suite }}", path: results.enc/, retention-days: 14 }

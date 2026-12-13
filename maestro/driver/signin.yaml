@@ -1,0 +1,16 @@
+appId: com.eyego.driver
+name: Seeded driver signs in (240000001) and goes online
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- tapOn: "Phone number"
+- inputText: "240000001"
+- hideKeyboard
+- tapOn: "Send Code"
+- extendedWaitUntil: { visible: { text: "\\d{6}" }, timeout: 30000 }
+- copyTextFrom: { text: "\\d{6}" }
+- tapOn: { text: "Enter the code" }
+- inputText: ${maestro.copiedText}
+- extendedWaitUntil: { notVisible: { text: "Enter the code" }, timeout: 30000 }
+- takeScreenshot: driver-home
+- tapOn: { text: "(?i).*go online.*", optional: true }
+- takeScreenshot: driver-online

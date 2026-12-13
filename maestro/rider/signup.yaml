@@ -1,0 +1,20 @@
+appId: com.eyego.rider
+name: Rider signs up (200000001, Ama Owusu)
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- tapOn: { text: "Get started", optional: true }
+- tapOn: { text: "Start riding", optional: true }
+- tapOn: "Phone number"
+- inputText: "200000001"
+- hideKeyboard
+- tapOn: "Continue"
+# Test build shows the OTP on screen; copy it and type it.
+- extendedWaitUntil: { visible: { text: "\\d{6}" }, timeout: 30000 }
+- copyTextFrom: { text: "\\d{6}" }
+- tapOn: { label: "Verification code, six digits" }
+- inputText: ${maestro.copiedText}
+- tapOn: "Full name"
+- inputText: "Ama Owusu"
+- hideKeyboard
+- tapOn: { label: "Skip profile setup", optional: true }
+- takeScreenshot: rider-after-signup
