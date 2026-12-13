@@ -14,9 +14,11 @@ export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
 echo "avds $(date +%T)"
+# Runner sets its own AVD home; pin it so config.ini and the emulator agree (run 49150160999).
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
 for who in rider driver; do
   echo no | "$SDK/avdmanager" create avd -n "$who" -k "$IMG" -d pixel_5 --force >/dev/null
-  printf 'hw.ramSize=2048\nhw.keyboard=no\n' >> "$HOME/.android/avd/$who.avd/config.ini"
+  printf 'hw.ramSize=2048\nhw.keyboard=no\n' >> "$ANDROID_AVD_HOME/$who.avd/config.ini"
 done
 mkdir -p "results/$RUN"; echo "starting emulators $(date +%T)"; ls -l /dev/kvm
 nohup emulator -avd rider  -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > "results/$RUN/rider-emulator.log" 2>&1 &
