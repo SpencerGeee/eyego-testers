@@ -2,31 +2,35 @@
 # Two headless emulators on the Linux runner (KVM): rider = emulator-5554,
 # driver = emulator-5556. Installs the apks from dl/ and sets each phone's GPS.
 set -euo pipefail
+# Any failure: show the emulator logs in the plain job log (results are encrypted).
+trap 'echo "failed at line $LINENO"; for f in results/$RUN/*-emulator.log; do echo "== $f"; tail -25 "$f"; done' ERR
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
 sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
 IMG="system-images;android-34;google_apis;x86_64"
 SDK=$ANDROID_HOME/cmdline-tools/latest/bin
-(yes || true) | "$SDK/sdkmanager" --install "$IMG" emulator platform-tools >/dev/null
+echo "sdk image $(date +%T)"; (yes || true) | "$SDK/sdkmanager" --install "$IMG" emulator platform-tools >/dev/null
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
+echo "avds $(date +%T)"
 for who in rider driver; do
   echo no | "$SDK/avdmanager" create avd -n "$who" -k "$IMG" -d pixel_5 --force >/dev/null
   printf 'hw.ramSize=2048\nhw.keyboard=no\n' >> "$HOME/.android/avd/$who.avd/config.ini"
 done
-mkdir -p "results/$RUN"
+mkdir -p "results/$RUN"; echo "starting emulators $(date +%T)"; ls -l /dev/kvm
 nohup emulator -avd rider  -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > "results/$RUN/rider-emulator.log" 2>&1 &
 nohup emulator -avd driver -port 5556 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > "results/$RUN/driver-emulator.log" 2>&1 &
 
 for s in emulator-5554 emulator-5556; do
-  adb -s "$s" wait-for-device
+  timeout 300 adb -s "$s" wait-for-device
   for _ in $(seq 1 150); do [ "$(adb -s "$s" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
   # Animations off: Maestro waits for a still screen, and they only cost time here.
   for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb -s "$s" shell settings put global $k 0; done
   echo "$s booted $(date +%T)"
 done
 
+echo "installing $(find dl -name '*.apk')"
 adb -s emulator-5554 install -r -g "$(find dl -name 'eyego-rider-*.apk' | head -1)"
 adb -s emulator-5556 install -r -g "$(find dl -name 'eyego-driver-*.apk' | head -1)"
 # Accra: rider at Accra Mall, driver ~1.2 km away (same points as the iOS harness).

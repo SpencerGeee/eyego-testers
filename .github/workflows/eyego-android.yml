@@ -78,8 +78,8 @@ jobs:
       - name: Encrypt results
         if: always()
         run: |
-          adb -s emulator-5554 logcat -d > "results/$RUN/rider-logcat.txt" 2>/dev/null || true
-          adb -s emulator-5556 logcat -d > "results/$RUN/driver-logcat.txt" 2>/dev/null || true
+          timeout 20 adb -s emulator-5554 logcat -d > "results/$RUN/rider-logcat.txt" 2>/dev/null || true
+          timeout 20 adb -s emulator-5556 logcat -d > "results/$RUN/driver-logcat.txt" 2>/dev/null || true
           bash scripts/encrypt_results.sh "eyego-$RUN"
       - uses: actions/upload-artifact@v4
         if: always()
