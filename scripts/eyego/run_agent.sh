@@ -117,7 +117,12 @@ fi
 # command after ~1 h, with nothing on record to say why.
 ( while :; do
     { date +%T; sysctl -n vm.loadavg vm.swapusage; memory_pressure | tail -1
-      top -l 1 -n 8 -o mem -stats command,cpu,mem | tail -9; echo; } >> "results/$RUN/load.txt" 2>&1
+      top -l 1 -n 8 -o mem -stats command,cpu,mem | tail -9
+      # Run 48800193401: load 400-900 all run, every %CPU above read 0 (one top
+      # sample has no CPU). Second sample = real CPU; R-state count = who queues.
+      top -l 2 -n 10 -o cpu -stats command,cpu,th | tail -11
+      echo "procs $(ps -A | wc -l) | runnable by command:"; ps -Ao state=,comm= | awk '$1 ~ /^R/ {sub(/.*\//,"",$2); c[$2]++} END {for (k in c) print c[k], k}' | sort -rn | head -8
+      echo; } >> "results/$RUN/load.txt" 2>&1
     sleep 300
   done ) &
 # The agent stops on its own at AGENT_MIN, so collect_crashes still runs with the
