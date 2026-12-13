@@ -7,7 +7,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
 IMG="system-images;android-34;google_apis;x86_64"
 SDK=$ANDROID_HOME/cmdline-tools/latest/bin
-yes | "$SDK/sdkmanager" --install "$IMG" emulator platform-tools >/dev/null
+(yes || true) | "$SDK/sdkmanager" --install "$IMG" emulator platform-tools >/dev/null
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
