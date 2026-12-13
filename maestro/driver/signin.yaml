@@ -15,4 +15,5 @@ name: Seeded driver signs in (240000001) and goes online
 - assertNotVisible: { text: "Before you continue" }
 - takeScreenshot: driver-home
 - tapOn: { text: "(?i).*go online.*", optional: true }
+- extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }
 - takeScreenshot: driver-online

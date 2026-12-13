@@ -24,6 +24,7 @@ name: Rider signs up (200000001, Ama Owusu)
     times: 8
     commands:
       - tapOn: "Start riding"
-- assertNotVisible: { text: "Start riding" }
-- assertNotVisible: { text: "Phone number" }
+- tapOn: { text: "I agree", optional: true }
+# Positive end check: the rider is on Home, not just off the sign-up screens.
+- extendedWaitUntil: { visible: { text: "(?i).*where to.*" }, timeout: 30000 }
 - takeScreenshot: rider-home
