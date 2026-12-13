@@ -1,0 +1,5 @@
+appId: com.eyego.driver
+name: Driver is on the trip screen, heading to the pickup
+---
+- extendedWaitUntil: { visible: { text: "I'm at the pickup" }, timeout: 45000 }
+- takeScreenshot: driver-en-route

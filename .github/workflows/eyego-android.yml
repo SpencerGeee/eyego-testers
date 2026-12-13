@@ -9,7 +9,7 @@ on:
       suite:
         description: Which flow suite (maestro/suites/<suite>.txt)
         type: choice
-        options: [smoke]   # things-wrong-a once smoke is green
+        options: [smoke, core-ride]
         default: smoke
       ref:
         description: EyeGo-V2 branch or SHA to test

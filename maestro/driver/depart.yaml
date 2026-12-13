@@ -1,0 +1,6 @@
+appId: com.eyego.driver
+name: Driver confirms departure if asked, ride in progress
+---
+- tapOn: { text: "Depart anyway", optional: true }
+- extendedWaitUntil: { visible: { text: "Complete trip" }, timeout: 45000 }
+- takeScreenshot: driver-in-progress

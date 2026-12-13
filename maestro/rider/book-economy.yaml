@@ -1,0 +1,27 @@
+appId: com.eyego.rider
+name: Rider books Economy, cash, Accra Mall -> Osu Oxford Street
+---
+- launchApp
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- tapOn: "Where to\\?"
+- tapOn: "Choose destination"
+- tapOn: "Search a place, business or landmark"
+- inputText: "Oxford Street Osu"
+- hideKeyboard
+# Result rows: index 0 is the search field itself (it shows the typed text).
+- extendedWaitUntil: { visible: { text: ".*Oxford.*", index: 1 }, timeout: 30000 }
+- tapOn: { text: ".*Oxford.*", index: 1 }
+- tapOn: { text: "Confirm Location", optional: true }
+- tapOn: { text: "Choose a ride", optional: true }
+- tapOn: { text: "Request a Trip", optional: true }
+- tapOn: { text: "Economy", optional: true }
+# Configure steps: Continue / "Choose Economy · GH₵…" until the request button shows.
+- repeat:
+    while: { notVisible: { text: "Request Economy.*" } }
+    times: 6
+    commands:
+      - tapOn: { text: "Continue|Choose Economy.*", optional: true }
+- takeScreenshot: rider-request-button
+- tapOn: "Request Economy.*"
+- extendedWaitUntil: { visible: { text: ".*Cancel.*" }, timeout: 30000 }
+- takeScreenshot: rider-searching

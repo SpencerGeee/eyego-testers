@@ -1,26 +1,41 @@
 #!/usr/bin/env bash
-# Runs a suite: maestro/suites/<suite>.txt, one step per line: "<rider|driver> <flow.yaml>".
-# Steps run in order, each on its phone; a failed step fails the suite (rest still run,
-# so one break does not hide the next). Debug output (screens + hierarchy) per step.
+# Runs a suite: maestro/suites/<suite>.txt, one step per line:
+#   rider|driver <flow.yaml>        Maestro flow on that phone
+#   swipe rider|driver <label re> [secs]   drag a SwipeToConfirm by its label (scripts/android/swipe.mjs)
+#   gps rider|driver <lat> <lng>    move that phone
+#   db <check>                      server truth (scripts/android/db.sh)
+#   sleep <secs>
+# Steps run in order; a failed step fails the suite and STOPS it (later steps
+# depend on the ride state). Debug output (screens + hierarchy) per flow.
 set -uo pipefail
 suite=${1:?suite}
 out="results/$RUN"; mkdir -p "$out"
-fail=0; n=0
-while read -r who flow; do
-  [ -z "$who" ] || [ "${who:0:1}" = "#" ] && continue
-  n=$((n + 1)); dev=emulator-5554; [ "$who" = driver ] && dev=emulator-5556
-  step="$(printf %02d $n)-$who-$(basename "$flow" .yaml)"
-  if maestro --device "$dev" test "maestro/$flow" --debug-output "$out/$step" --format junit --output "$out/$step.xml" > "$out/$step.log" 2>&1; then
-    echo "PASS $step"
-  else
-    echo "FAIL $step (results/$RUN/$step.log)"; tail -15 "$out/$step.log"; fail=1
-  fi
-done < "maestro/suites/$suite.txt"
+dev() { [ "$1" = driver ] && echo emulator-5556 || echo emulator-5554; }
+n=0; fail=0
+while read -r -u 3 kind a rest; do   # fd 3: adb/maestro must not eat the suite from stdin
+  [ -z "$kind" ] || [ "${kind:0:1}" = "#" ] && continue
+  n=$((n + 1)); step="$(printf %02d $n)-$kind-$(basename "${a:-x}" .yaml)"
+  case "$kind" in
+    rider|driver)
+      step="$(printf %02d $n)-$kind-$(basename "$a" .yaml)"
+      maestro --device "$(dev "$kind")" test "maestro/$a" --debug-output "$out/$step" --format junit --output "$out/$step.xml" > "$out/$step.log" 2>&1
+      ok=$? ;;
+    swipe) # label may have spaces; a trailing number is the timeout
+      secs=90; label=$rest; last=${rest##* }
+      [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
+      node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1; ok=$? ;;
+    gps) read -r lat lng <<< "$rest"; adb -s "$(dev "$a")" emu geo fix "$lng" "$lat" > "$out/$step.log" 2>&1; ok=$? ;;
+    db) bash scripts/android/db.sh "$a" > "$out/$step.log" 2>&1; ok=$? ;;
+    sleep) sleep "$a"; ok=0 ;;
+    *) echo "unknown step kind: $kind" > "$out/$step.log"; ok=1 ;;
+  esac
+  if [ "$ok" = 0 ]; then echo "PASS $step $( [ "$kind" = swipe ] || [ "$kind" = db ] && tail -1 "$out/$step.log")"
+  else echo "FAIL $step"; tail -15 "$out/$step.log"; fail=1; break; fi
+done 3< "maestro/suites/$suite.txt"
 # What each phone shows at the end: the map for writing the next flows.
 for who in rider driver; do
-  dev=emulator-5554; [ "$who" = driver ] && dev=emulator-5556
-  maestro --device "$dev" hierarchy > "$out/end-$who-hierarchy.json" 2>/dev/null || true
-  adb -s "$dev" exec-out screencap -p > "$out/end-$who.png" || true
+  maestro --device "$(dev $who)" hierarchy > "$out/end-$who-hierarchy.json" 2>/dev/null || true
+  adb -s "$(dev $who)" exec-out screencap -p > "$out/end-$who.png" || true
 done
-[ "$fail" = 0 ] && echo "SUITE $suite GREEN ($n steps)" || echo "SUITE $suite FAILED"
+[ "$fail" = 0 ] && echo "SUITE $suite GREEN ($n steps)" || echo "SUITE $suite FAILED at step $n"
 exit $fail

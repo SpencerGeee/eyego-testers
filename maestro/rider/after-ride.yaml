@@ -1,0 +1,12 @@
+appId: com.eyego.rider
+name: Rider ride ends, back Home clean
+---
+- takeScreenshot: rider-ride-ended
+- repeat:
+    while: { notVisible: { text: "Where to\\?" } }
+    times: 6
+    commands:
+      - tapOn: { text: "Skip|Done|Not now|Close|Back to home|Submit", optional: true }
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- assertNotVisible: { text: ".*Cancel.*" }
+- takeScreenshot: rider-home-after

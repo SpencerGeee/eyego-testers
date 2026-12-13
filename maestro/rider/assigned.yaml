@@ -1,0 +1,5 @@
+appId: com.eyego.rider
+name: Rider sees the assigned driver
+---
+- extendedWaitUntil: { visible: { text: ".*(Kwame|HiAce|on the way|arriving).*" }, timeout: 45000 }
+- takeScreenshot: rider-assigned

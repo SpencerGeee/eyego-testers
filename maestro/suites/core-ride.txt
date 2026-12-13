@@ -1,0 +1,19 @@
+# One full on-demand ride. v1 = core-ride 1, 4, 5, 7, 8, 9 + both-phones end check.
+# Next: where-to search cases, chat, history, wallet, relaunch (PLAN.md core-ride 2,3,6,10-12).
+driver driver/signin.yaml
+rider rider/signup.yaml
+rider rider/book-economy.yaml
+swipe driver Swipe to accept 120
+driver driver/on-trip.yaml
+rider rider/assigned.yaml
+gps driver 5.6220 -0.1735
+sleep 10
+swipe driver I.m at the pickup 60
+swipe driver .*Swipe to board.*|Start the ride 60
+driver driver/depart.yaml
+gps driver 5.5560 -0.1820
+sleep 10
+swipe driver Complete trip 60
+db trip-completed
+rider rider/after-ride.yaml
+driver driver/after-ride.yaml

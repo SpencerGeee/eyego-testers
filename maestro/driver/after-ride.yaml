@@ -1,0 +1,11 @@
+appId: com.eyego.driver
+name: Driver trip ends, back Home online
+---
+- takeScreenshot: driver-ride-ended
+- repeat:
+    while: { notVisible: { text: "ONLINE" } }
+    times: 6
+    commands:
+      - tapOn: { text: "Skip|Done|Not now|Close|Back to home|Submit", optional: true }
+- extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }
+- takeScreenshot: driver-home-after
