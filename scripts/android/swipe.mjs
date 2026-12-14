@@ -1,10 +1,13 @@
-// node swipe.mjs <device> <label regex> [timeoutSec]
+// node swipe.mjs <device> <label regex> [timeoutSec] [taps]
+// taps > 0: tap the element's centre that many times, 1 s apart, instead of dragging
+// (Pass then "Sure?": Maestro waits ~12 s after a tap on the never-settling offer card,
+// past the 4 s arm window, things-wrong-a 49406874137).
 // SwipeToConfirm listens on its THUMB only (left end of the track), so a Maestro
 // swipe from the label's centre misses it. Find the track by its accessibility
 // label, then drag from the thumb to the right end with adb.
 import { execFileSync } from 'node:child_process';
 
-const [dev, pattern, timeoutSec = '90'] = process.argv.slice(2);
+const [dev, pattern, timeoutSec = '90', taps = '0'] = process.argv.slice(2);
 const re = new RegExp(`^(?:${pattern})$`, 'i');
 const deadline = Date.now() + Number(timeoutSec) * 1000;
 
@@ -28,6 +31,15 @@ while (Date.now() < deadline) {
   if (bounds) {
     const [x1, y1, x2, y2] = bounds.match(/\d+/g).map(Number);
     const h = y2 - y1, y = Math.round((y1 + y2) / 2);
+    if (Number(taps) > 0) {
+      const x = Math.round((x1 + x2) / 2);
+      for (let i = 0; i < Number(taps); i++) {
+        if (i) execFileSync('sleep', ['1']);
+        execFileSync('adb', ['-s', dev, 'shell', 'input', 'tap', `${x}`, `${y}`]);
+      }
+      console.log(`tapped '${pattern}' x${taps} at ${x},${y}`);
+      process.exit(0);
+    }
     const from = x1 + Math.round(h / 2), to = x2 - Math.round(h / 4);
     execFileSync('adb', ['-s', dev, 'shell', 'input', 'swipe', `${from}`, `${y}`, `${to}`, `${y}`, '900']);
     console.log(`swiped '${pattern}' ${from},${y} -> ${to},${y}`);

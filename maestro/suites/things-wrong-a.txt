@@ -10,7 +10,8 @@ db status CANCELLED RIDER
 # 2. driver passes: logged DECLINED, rider not stuck
 rider rider/book-economy.yaml
 driver driver/offer-shown.yaml
-driver driver/pass.yaml
+tap2 driver Pass|Pass on this trip
+driver driver/offer-gone.yaml
 db action DECLINED
 rider rider/still-searching.yaml
 rider rider/cancel-searching.yaml

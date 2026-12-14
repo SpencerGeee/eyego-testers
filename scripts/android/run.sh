@@ -2,6 +2,7 @@
 # Runs a suite: maestro/suites/<suite>.txt, one step per line:
 #   rider|driver <flow.yaml>        Maestro flow on that phone
 #   swipe rider|driver <label re> [secs]   drag a SwipeToConfirm by its label (scripts/android/swipe.mjs)
+#   tap2 rider|driver <label re>    tap it twice, 1 s apart (Pass -> Sure?)
 #   gps rider|driver <lat> <lng>    move that phone
 #   db <check> [args]               server truth (scripts/android/db.sh)
 #   sleep <secs>
@@ -30,12 +31,14 @@ while read -r -u 3 kind a rest; do   # fd 3: adb/maestro must not eat the suite 
       secs=90; label=$rest; last=${rest##* }
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
       node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1; ok=$? ;;
+    tap2) # tap2 rider|driver <label re>: two quick adb taps (arm + confirm controls)
+      node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1; ok=$? ;;
     gps) echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log"; ok=0 ;;
     db) bash scripts/android/db.sh "$a" $rest > "$out/$step.log" 2>&1; ok=$? ;;
     sleep) sleep "$a"; ok=0 ;;
     *) echo "unknown step kind: $kind" > "$out/$step.log"; ok=1 ;;
   esac
-  if [ "$ok" = 0 ]; then echo "PASS $step $( [ "$kind" = swipe ] || [ "$kind" = db ] && tail -1 "$out/$step.log")"
+  if [ "$ok" = 0 ]; then echo "PASS $step $( [[ "$kind" =~ ^(swipe|tap2|db)$ ]] && tail -1 "$out/$step.log")"
   else echo "FAIL $step"; tail -15 "$out/$step.log"; fail=1; break; fi
 done 3< "maestro/suites/$suite.txt"
 # What each phone shows at the end: the map for writing the next flows.

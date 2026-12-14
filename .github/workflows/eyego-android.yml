@@ -98,7 +98,7 @@ jobs:
           timeout 20 adb -s emulator-5554 logcat -d > "results/$RUN/rider-logcat.txt" 2>/dev/null || true
           timeout 20 adb -s emulator-5556 logcat -d > "results/$RUN/driver-logcat.txt" 2>/dev/null || true
           # An emulator vanished mid-flow with nothing in its log (core-ride 49329173653): host OOM?
-          { free -m; adb devices; sudo dmesg -T | grep -iE "oom|killed process|out of memory" | tail -20; } > "results/$RUN/host.txt" 2>&1 || true
+          { free -m; adb devices; sudo dmesg -T | grep -iE "oom|killed process|out of memory|segfault|qemu|emulator|general protection" | tail -30; ls -la /tmp/android-*/ 2>/dev/null; } > "results/$RUN/host.txt" 2>&1 || true
           bash scripts/encrypt_results.sh "eyego-$RUN"
       - uses: actions/upload-artifact@v4
         if: always()

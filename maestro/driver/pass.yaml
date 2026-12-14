@@ -1,9 +1,0 @@
-appId: com.eyego.driver
-name: Driver passes the offer (Pass, then confirm within the 4 s arm window)
----
-# The countdown ring never settles: a default tap waited 10 s, the 4 s arm lapsed,
-# and the offer simply timed out (things-wrong-a 49328066845). Tap without settling.
-- tapOn: { text: "Pass", waitToSettleTimeoutMs: 300, retryTapIfNoChange: false }
-- tapOn: { text: "Sure\\?.*|Tap again to pass.*|Confirm pass.*", waitToSettleTimeoutMs: 300, retryTapIfNoChange: false }
-- extendedWaitUntil: { notVisible: { text: "Swipe to accept" }, timeout: 20000 }
-- takeScreenshot: driver-after-pass
