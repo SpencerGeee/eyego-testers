@@ -1,0 +1,30 @@
+# things-wrong-a v1: scenarios 1, 2, 4, 5 (PLAN.md). Next: 3 (offer lapses + auto-pause), 6 (no-show), 7 (PIN).
+driver driver/signin.yaml
+rider rider/signup.yaml
+# 1. rider cancels while searching: free, offer leaves the driver, both clean
+rider rider/book-economy.yaml
+driver driver/offer-shown.yaml
+rider rider/cancel-searching.yaml
+driver driver/offer-gone.yaml
+db status CANCELLED RIDER
+# 2. driver passes: logged DECLINED, rider not stuck
+rider rider/book-economy.yaml
+driver driver/offer-shown.yaml
+driver driver/pass.yaml
+db action DECLINED
+rider rider/still-searching.yaml
+rider rider/cancel-searching.yaml
+# 4. rider cancels after accept: reason + fee line, driver back online
+rider rider/book-economy.yaml
+swipe driver Swipe to accept 150
+rider rider/assigned.yaml
+rider rider/cancel-assigned.yaml
+driver driver/offer-gone.yaml
+db status CANCELLED RIDER
+# 5. driver cancels after accept: reason, rider told, driver back online
+rider rider/book-economy.yaml
+swipe driver Swipe to accept 150
+driver driver/on-trip.yaml
+driver driver/cancel-trip.yaml
+rider rider/driver-cancelled.yaml
+db action CANCELLED

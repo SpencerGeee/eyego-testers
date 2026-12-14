@@ -1,0 +1,7 @@
+appId: com.eyego.driver
+name: Driver passes the offer (Pass, then confirm)
+---
+- tapOn: "Pass"
+- tapOn: "Sure\\?.*|Tap again to pass.*"
+- extendedWaitUntil: { notVisible: { text: "Swipe to accept" }, timeout: 20000 }
+- takeScreenshot: driver-after-pass

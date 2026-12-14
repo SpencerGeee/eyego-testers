@@ -1,0 +1,9 @@
+appId: com.eyego.rider
+name: Rider cancels while searching (free), lands Home
+---
+- tapOn: "Cancel request"
+- extendedWaitUntil: { visible: { text: ".*free.*" }, timeout: 10000 }
+- takeScreenshot: rider-cancel-confirm
+- tapOn: "Cancel request"
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- takeScreenshot: rider-home-after-cancel

@@ -12,5 +12,17 @@ case "${1:?check}" in
     [ "$ts" = COMPLETED ] || { echo "trip status $ts, want COMPLETED"; exit 1; }
     [ "${fare:-0}" -gt 0 ] || { echo "no fare on the booking"; exit 1; }
     [ "$comm" = "$want" ] || echo "note: commission $comm != fare x rate $want (promo/floor?)" ;;
+  status)
+    # db status <TRIP_STATUS> [cancelledBy]: the latest trip, as the server has it.
+    row=$(q "select status, coalesce(\"cancelledBy\"::text,''), coalesce(\"cancellationReason\",'') from \"Trip\" order by \"createdAt\" desc limit 1")
+    echo "status|cancelledBy|reason = $row"
+    IFS='|' read -r st by _ <<< "$row"
+    [ "$st" = "$2" ] || { echo "trip status $st, want $2"; exit 1; }
+    [ -z "${3:-}" ] || [ "$by" = "$3" ] || { echo "cancelledBy $by, want $3"; exit 1; } ;;
+  action)
+    # db action <ACCEPTED|DECLINED|CANCELLED>: the latest trip logged that driver action.
+    n=$(q "select count(*) from \"DispatchAction\" where action = '$2' and \"tripId\" = (select id from \"Trip\" order by \"createdAt\" desc limit 1)")
+    echo "$2 actions on the latest trip: $n"
+    [ "$n" -gt 0 ] || exit 1 ;;
   *) echo "unknown check $1"; exit 1 ;;
 esac

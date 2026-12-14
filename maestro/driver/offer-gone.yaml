@@ -1,0 +1,11 @@
+appId: com.eyego.driver
+name: The offer is gone from the driver; driver still online
+---
+- extendedWaitUntil: { notVisible: { text: "Swipe to accept" }, timeout: 30000 }
+- repeat:
+    while: { notVisible: { text: "ONLINE" } }
+    times: 4
+    commands:
+      - tapOn: { text: "OK|Got it|Close|Dismiss", optional: true }
+- extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }
+- takeScreenshot: driver-offer-gone

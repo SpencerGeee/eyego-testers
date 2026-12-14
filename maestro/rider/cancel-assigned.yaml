@@ -1,0 +1,16 @@
+appId: com.eyego.rider
+name: Rider cancels after accept, with a reason; fee line shown
+---
+- tapOn: "Cancel ride"
+- extendedWaitUntil: { visible: { text: "Why are you cancelling\\?" }, timeout: 20000 }
+- assertVisible: { text: ".*(cancellation fee|won't be charged).*" }
+- takeScreenshot: rider-cancel-reasons
+- tapOn: "Changed my plans"
+- tapOn: "Cancel Ride"
+- repeat:
+    while: { notVisible: { text: "Where to\\?" } }
+    times: 5
+    commands:
+      - tapOn: { text: "OK|Got it|Done|Close|Back to home", optional: true }
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- takeScreenshot: rider-home-after-cancel

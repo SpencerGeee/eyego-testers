@@ -3,7 +3,7 @@
 #   rider|driver <flow.yaml>        Maestro flow on that phone
 #   swipe rider|driver <label re> [secs]   drag a SwipeToConfirm by its label (scripts/android/swipe.mjs)
 #   gps rider|driver <lat> <lng>    move that phone
-#   db <check>                      server truth (scripts/android/db.sh)
+#   db <check> [args]               server truth (scripts/android/db.sh)
 #   sleep <secs>
 # Steps run in order; a failed step fails the suite and STOPS it (later steps
 # depend on the ride state). Debug output (screens + hierarchy) per flow.
@@ -31,7 +31,7 @@ while read -r -u 3 kind a rest; do   # fd 3: adb/maestro must not eat the suite 
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
       node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1; ok=$? ;;
     gps) echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log"; ok=0 ;;
-    db) bash scripts/android/db.sh "$a" > "$out/$step.log" 2>&1; ok=$? ;;
+    db) bash scripts/android/db.sh "$a" $rest > "$out/$step.log" 2>&1; ok=$? ;;
     sleep) sleep "$a"; ok=0 ;;
     *) echo "unknown step kind: $kind" > "$out/$step.log"; ok=1 ;;
   esac

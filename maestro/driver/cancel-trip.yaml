@@ -1,0 +1,10 @@
+appId: com.eyego.driver
+name: Driver cancels after accept, with a reason; back online
+---
+- tapOn: "Cancel trip"
+- extendedWaitUntil: { visible: { text: "Schedule conflict" }, timeout: 20000 }
+- takeScreenshot: driver-cancel-reasons
+- tapOn: "Vehicle breakdown"
+- tapOn: { text: "Cancel trip", below: { text: "Vehicle breakdown" } }
+- extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }
+- takeScreenshot: driver-home-after-cancel

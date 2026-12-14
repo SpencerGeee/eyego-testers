@@ -1,0 +1,5 @@
+appId: com.eyego.driver
+name: Driver sees the offer
+---
+- extendedWaitUntil: { visible: { text: "Swipe to accept" }, timeout: 120000 }
+- takeScreenshot: driver-offer
