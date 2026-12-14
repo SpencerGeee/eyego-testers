@@ -6,10 +6,18 @@ name: Rider books Economy, cash, Accra Mall -> Osu Oxford Street
 - tapOn: "Where to\\?"
 - tapOn: "Choose destination"
 - tapOn: "Search a place, business or landmark"
-- inputText: "Oxford Street Osu"
-- hideKeyboard
+# adb input into this controlled field can drop/reorder keys ("Oxfor tSreet Osu",
+# core-ride 49320264231): erase and retype until a result row shows.
 # Result rows: index 0 is the search field itself (it shows the typed text).
-- extendedWaitUntil: { visible: { text: ".*Oxford.*", index: 1 }, timeout: 30000 }
+- repeat:
+    while: { notVisible: { text: ".*Oxford.*", index: 1 } }
+    times: 3
+    commands:
+      - eraseText: 40
+      - inputText: "Oxford Street"
+      - extendedWaitUntil: { visible: { text: ".*Oxford.*", index: 1 }, timeout: 20000, optional: true }
+- hideKeyboard
+- extendedWaitUntil: { visible: { text: ".*Oxford.*", index: 1 }, timeout: 10000 }
 - tapOn: { text: ".*Oxford.*", index: 1 }
 - tapOn: { text: "Confirm Location", optional: true }
 - tapOn: { text: "Choose a ride", optional: true }
