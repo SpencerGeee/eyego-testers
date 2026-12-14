@@ -4,7 +4,8 @@
 set -euo pipefail
 NAME=${1:-results}
 mkdir -p results results.enc
-tar czf results.tgz results
+# The API keeps writing api.log: "file changed as we read it" is exit 1, not a failure (core-ride 49420836468 lost its results).
+tar czf results.tgz --warning=no-file-changed results || [ $? = 1 ]
 KEY=$(openssl rand -hex 32)
 echo "::add-mask::$KEY"
 openssl enc -aes-256-cbc -pbkdf2 -salt -in results.tgz -out "results.enc/$NAME.tgz.enc" -pass "pass:$KEY"
