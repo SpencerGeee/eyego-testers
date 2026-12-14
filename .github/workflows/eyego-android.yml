@@ -17,6 +17,13 @@ on:
       apks_from_run:
         description: Reuse both apks from this earlier run id (skips the ~30 min build). Empty = build.
         default: ''
+      agent:
+        description: After a GREEN suite, let a Claude agent explore both emulators (uses Claude usage)
+        type: boolean
+        default: false
+      model:
+        description: Agent model
+        default: sonnet
 
 jobs:
   build-rider:
@@ -75,6 +82,16 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Flows
         run: bash scripts/android/run.sh "${{ inputs.suite }}"
+      - name: Agent (only after a green suite)
+        if: success() && inputs.agent
+        timeout-minutes: 100
+        env:
+          MODEL: ${{ inputs.model }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          npm install -g --silent @anthropic-ai/claude-code
+          bash scripts/android/agent.sh
       - name: Encrypt results
         if: always()
         run: |
