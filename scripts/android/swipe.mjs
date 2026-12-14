@@ -1,5 +1,5 @@
 // node swipe.mjs <device> <label regex> [timeoutSec] [taps]
-// taps > 0: tap the element's centre that many times, 1 s apart, instead of dragging
+// taps > 0: tap the element's centre that many times, 2 s apart, instead of dragging
 // (Pass then "Sure?": Maestro waits ~12 s after a tap on the never-settling offer card,
 // past the 4 s arm window, things-wrong-a 49406874137).
 // SwipeToConfirm listens on its THUMB only (left end of the track), so a Maestro
@@ -34,7 +34,7 @@ while (Date.now() < deadline) {
     if (Number(taps) > 0) {
       const x = Math.round((x1 + x2) / 2);
       for (let i = 0; i < Number(taps); i++) {
-        if (i) execFileSync('sleep', ['1']);
+        if (i) execFileSync('sleep', ['2']);
         execFileSync('adb', ['-s', dev, 'shell', 'input', 'tap', `${x}`, `${y}`]);
       }
       console.log(`tapped '${pattern}' x${taps} at ${x},${y}`);

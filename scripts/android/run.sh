@@ -2,7 +2,7 @@
 # Runs a suite: maestro/suites/<suite>.txt, one step per line:
 #   rider|driver <flow.yaml>        Maestro flow on that phone
 #   swipe rider|driver <label re> [secs]   drag a SwipeToConfirm by its label (scripts/android/swipe.mjs)
-#   tap2 rider|driver <label re>    tap it twice, 1 s apart (Pass -> Sure?)
+#   tap2 rider|driver <label re>    tap it twice, 2 s apart (Pass -> Sure?)
 #   gps rider|driver <lat> <lng>    move that phone
 #   db <check> [args]               server truth (scripts/android/db.sh)
 #   sleep <secs>
@@ -40,7 +40,7 @@ run_step() {
       local secs=90 label=$rest last=${rest##* }
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
       node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1 ;;
-    tap2) # tap2 rider|driver <label re>: two quick adb taps (arm + confirm controls)
+    tap2) # tap2 rider|driver <label re>: two adb taps 2 s apart (arm + confirm controls)
       node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1 ;;
     gps) echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log" ;;
     db) bash scripts/android/db.sh "$a" $rest > "$out/$step.log" 2>&1 ;;
