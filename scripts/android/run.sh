@@ -27,7 +27,7 @@ revive() {
   local who=$1 s; s=$(dev "$1")
   timeout 10 adb -s "$s" get-state >/dev/null 2>&1 && return 1
   echo "REVIVE $who ($s gone) $(date +%T)"
-  nohup emulator -avd "$who" -port "${s#emulator-}" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none >> "$out/$who-emulator.log" 2>&1 < /dev/null &
+  nohup emulator -avd "$who" -port "${s#emulator-}" -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$( [ "$who" = rider ] && echo "${RIDER_GPU:-swangle_indirect}" || echo swiftshader_indirect)" -camera-back none >> "$out/$who-emulator.log" 2>&1 < /dev/null &
   timeout 300 adb -s "$s" wait-for-device
   for _ in $(seq 1 150); do [ "$(adb -s "$s" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
   for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb -s "$s" shell settings put global $k 0; done

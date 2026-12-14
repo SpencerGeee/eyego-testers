@@ -21,7 +21,9 @@ for who in rider driver; do
   printf 'hw.ramSize=2048\nhw.keyboard=no\n' >> "$ANDROID_AVD_HOME/$who.avd/config.ini"
 done
 mkdir -p "results/$RUN"; echo "starting emulators $(date +%T)"; ls -l /dev/kvm
-nohup emulator -avd rider  -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > "results/$RUN/rider-emulator.log" 2>&1 &
+# Rider on ANGLE: under swiftshader_indirect the whole rider emulator died right after
+# "Request Economy" (the searching stage) in 5 of 6 core-ride runs, revived ones too.
+nohup emulator -avd rider  -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${RIDER_GPU:-swangle_indirect}" -camera-back none > "results/$RUN/rider-emulator.log" 2>&1 &
 nohup emulator -avd driver -port 5556 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > "results/$RUN/driver-emulator.log" 2>&1 &
 
 for s in emulator-5554 emulator-5556; do
