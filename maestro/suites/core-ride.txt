@@ -8,7 +8,8 @@ driver driver/on-trip.yaml
 rider rider/assigned.yaml
 gps driver 5.6220 -0.1735
 sleep 10
-swipe driver I.m at the pickup 60
+# Arriving at the pickup by GPS auto-arrives ("At the pickup", 49412992940): the swipe is a fallback.
+swipe? driver I.m at the pickup 20
 swipe driver .*Swipe to board.*|Start the ride 60
 driver driver/depart.yaml
 gps driver 5.5560 -0.1820

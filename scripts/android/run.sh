@@ -2,6 +2,7 @@
 # Runs a suite: maestro/suites/<suite>.txt, one step per line:
 #   rider|driver <flow.yaml>        Maestro flow on that phone
 #   swipe rider|driver <label re> [secs]   drag a SwipeToConfirm by its label (scripts/android/swipe.mjs)
+#   swipe? ...                      same, but fine if it never shows (e.g. the app auto-arrived)
 #   tap2 rider|driver <label re>    tap it twice, 2 s apart (Pass -> Sure?)
 #   gps rider|driver <lat> <lng>    move that phone
 #   db <check> [args]               server truth (scripts/android/db.sh)
@@ -36,10 +37,10 @@ run_step() {
   case "$kind" in
     rider|driver)
       maestro --device "$(dev "$kind")" test "maestro/$a" --debug-output "$out/$step" --format junit --output "$out/$step.xml" > "$out/$step.log" 2>&1 ;;
-    swipe) # label may have spaces; a trailing number is the timeout
+    swipe|swipe\?) # label may have spaces; a trailing number is the timeout. swipe? = only if it shows up
       local secs=90 label=$rest last=${rest##* }
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
-      node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1 ;;
+      node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1 || [ "$kind" = "swipe?" ] ;;
     tap2) # tap2 rider|driver <label re>: two adb taps 2 s apart (arm + confirm controls)
       node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1 ;;
     gps) echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log" ;;
@@ -50,13 +51,13 @@ run_step() {
 }
 while read -r -u 3 kind a rest; do   # fd 3: adb/maestro must not eat the suite from stdin
   [ -z "$kind" ] || [ "${kind:0:1}" = "#" ] && continue
-  n=$((n + 1)); step="$(printf %02d $n)-$kind-$(basename "${a:-x}" .yaml)"
+  n=$((n + 1)); step="$(printf %02d $n)-${kind/\?/-opt}-$(basename "${a:-x}" .yaml)"   # no "?" in file names
   run_step; ok=$?
   if [ "$ok" != 0 ]; then
     revived=0; for w in rider driver; do revive $w && revived=1; done
     [ "$revived" = 1 ] && { mv "$out/$step.log" "$out/$step.before-revive.log" 2>/dev/null; run_step; ok=$?; }
   fi
-  if [ "$ok" = 0 ]; then echo "PASS $step $( [[ "$kind" =~ ^(swipe|tap2|db)$ ]] && tail -1 "$out/$step.log")"
+  if [ "$ok" = 0 ]; then echo "PASS $step $( [[ "$kind" =~ ^(swipe|swipe\?|tap2|db)$ ]] && tail -1 "$out/$step.log")"
   else echo "FAIL $step"; tail -15 "$out/$step.log"; fail=1; break; fi
 done 3< "maestro/suites/$suite.txt"
 # What each phone shows at the end: the map for writing the next flows.
