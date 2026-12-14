@@ -2,11 +2,17 @@ appId: com.eyego.rider
 name: Rider ride ends, back Home clean
 ---
 - takeScreenshot: rider-ride-ended
+# The receipt fills the screen; "Rate your Trip" and "Back to home" are below it (core-ride 49418333479).
+- extendedWaitUntil: { visible: { text: "Arrived safely|Total fare" }, timeout: 30000 }
+- scrollUntilVisible: { element: { text: "Back to home" }, direction: DOWN, timeout: 20000 }
+- assertVisible: { text: "Rate your Trip|Rate your driver|You rated.*" }
+- takeScreenshot: rider-receipt-actions
+- tapOn: "Back to home"
 - repeat:
     while: { notVisible: { text: "Where to\\?" } }
-    times: 6
+    times: 4
     commands:
-      - tapOn: { text: "Skip|Done|Not now|Close|Back to home|Submit", optional: true }
+      - tapOn: { text: "Skip|Done|Not now|Close", optional: true }
 - extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
 - assertNotVisible: { text: ".*Cancel.*" }
 - takeScreenshot: rider-home-after
