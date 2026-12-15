@@ -1,0 +1,33 @@
+# things-wrong 10, 12, 13, 14 (PLAN.md): bad search, chat, location jump, offline mid-trip, fare report.
+driver driver/signin.yaml
+rider rider/signup.yaml
+# 13. bad input
+rider rider/bad-search.yaml
+rider rider/book-economy.yaml
+swipe driver Swipe to accept 120
+driver driver/on-trip.yaml
+rider rider/assigned.yaml
+# 13. chat, long message
+rider rider/chat-send.yaml
+driver driver/chat-reply.yaml
+rider rider/chat-got-reply.yaml
+# 14. driver's GPS jumps to Kumasi and back
+gps driver 6.6885 -1.6244
+sleep 25
+rider rider/still-on-trip.yaml
+driver driver/on-trip.yaml
+gps driver 5.6220 -0.1735
+sleep 15
+swipe? driver I.m at the pickup 20
+swipe driver .*Swipe to board.*|Start the ride 60
+driver driver/depart.yaml
+# 12. offline mid-trip
+driver driver/offline-mid-trip.yaml
+gps driver 5.5560 -0.1820
+sleep 10
+swipe driver Complete trip 60
+db trip-completed
+# 10. fare report
+rider rider/dispute.yaml
+rider rider/after-ride.yaml
+driver driver/after-ride-offline.yaml

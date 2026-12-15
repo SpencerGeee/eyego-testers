@@ -1,0 +1,15 @@
+appId: com.eyego.rider
+name: Rider messages the driver, one message near 200 characters
+---
+- tapOn: "Message.*driver.*|Chat.*driver.*"
+- extendedWaitUntil: { visible: { text: "Message your driver.*" }, timeout: 20000 }
+- tapOn: "Message your driver.*"
+- inputText: "First message"
+- tapOn: "Send message"
+- extendedWaitUntil: { visible: { text: ".*First message.*" }, timeout: 15000 }
+- tapOn: "Message your driver.*"
+- inputText: "Hello driver I am standing by the main gate next to the pharmacy in a blue shirt with two small bags please call me when you are close because the road is busy today and I may not see you END200"
+- tapOn: "Send message"
+- extendedWaitUntil: { visible: { text: ".*END200.*" }, timeout: 15000 }
+- hideKeyboard
+- takeScreenshot: rider-chat-sent

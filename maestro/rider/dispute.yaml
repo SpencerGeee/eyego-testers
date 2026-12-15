@@ -1,0 +1,19 @@
+appId: com.eyego.rider
+name: Rider reports a wrong fare from the receipt and sees its status
+---
+- extendedWaitUntil: { visible: { text: "Arrived safely|Total fare" }, timeout: 30000 }
+- scrollUntilVisible: { element: { text: "Report an issue or something left in the car" }, direction: DOWN, timeout: 20000 }
+- tapOn: "Report an issue or something left in the car"
+- extendedWaitUntil: { visible: { text: "Report an Issue" }, timeout: 20000 }
+- tapOn: "Incorrect fare"
+- scrollUntilVisible: { element: { text: "Describe what happened.*" }, direction: DOWN, timeout: 15000 }
+- tapOn: "Describe what happened.*"
+- inputText: "Charged more than the quote"
+- hideKeyboard
+- scrollUntilVisible: { element: { text: "Submit Report" }, direction: DOWN, timeout: 15000 }
+- takeScreenshot: rider-dispute-filled
+- tapOn: "Submit Report"
+- extendedWaitUntil: { visible: { text: "Report Submitted" }, timeout: 20000 }
+- assertVisible: { text: "Status. under review.*" }
+- takeScreenshot: rider-dispute-sent
+- tapOn: "Done"

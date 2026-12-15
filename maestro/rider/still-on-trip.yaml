@@ -1,0 +1,5 @@
+appId: com.eyego.rider
+name: Rider trip screen survives the driver's location jump
+---
+- extendedWaitUntil: { visible: { text: ".*(Kwame|HiAce).*" }, timeout: 30000 }
+- takeScreenshot: rider-after-jump

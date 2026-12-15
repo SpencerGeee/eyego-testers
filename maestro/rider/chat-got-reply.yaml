@@ -1,0 +1,7 @@
+appId: com.eyego.rider
+name: Rider gets the reply and goes back to the trip
+---
+- extendedWaitUntil: { visible: { text: ".*On my way boss.*" }, timeout: 20000 }
+- takeScreenshot: rider-chat-reply
+- tapOn: "Go back"
+- extendedWaitUntil: { visible: { text: ".*(Kwame|HiAce).*" }, timeout: 20000 }

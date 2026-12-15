@@ -1,0 +1,20 @@
+appId: com.eyego.driver
+name: Driver reads both messages and replies
+---
+- repeat:
+    while: { visible: { text: "Show more" } }
+    times: 3
+    commands:
+      - tapOn: "Show more"
+- tapOn: "Chat.*"
+- extendedWaitUntil: { visible: { text: ".*First message.*" }, timeout: 20000 }
+- assertVisible: { text: ".*END200.*" }
+- takeScreenshot: driver-chat-read
+- tapOn: { text: "Message .*|Broadcast to all.*" }
+- inputText: "On my way boss"
+- tapOn: "Send message"
+- extendedWaitUntil: { visible: { text: ".*On my way boss.*" }, timeout: 15000 }
+- hideKeyboard
+- takeScreenshot: driver-chat-replied
+- tapOn: "Go back"
+- extendedWaitUntil: { visible: { text: "I.m at the pickup" }, timeout: 20000 }

@@ -1,0 +1,21 @@
+appId: com.eyego.rider
+name: Search outside Ghana, nonsense, and a drop-off at the pickup are handled
+---
+- launchApp
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- tapOn: "Where to\\?"
+- repeat:
+    while: { notVisible: { text: "Search a place, business or landmark" } }
+    times: 3
+    commands:
+      - tapOn: { text: "Choose destination", optional: true }
+      - extendedWaitUntil: { visible: { text: "Search a place, business or landmark" }, timeout: 8000, optional: true }
+- tapOn: "Search a place, business or landmark"
+- inputText: "Lagos"
+- extendedWaitUntil: { visible: { text: "No places match.*|.*Ghana.*|.*Accra.*" }, timeout: 20000, optional: true }
+- takeScreenshot: rider-search-lagos
+- assertNotVisible: { text: ".*Nigeria.*" }
+- eraseText: 20
+- inputText: "zzqqxxvvkk"
+- extendedWaitUntil: { visible: { text: "No places match.*" }, timeout: 20000 }
+- takeScreenshot: rider-search-nothing

@@ -1,0 +1,13 @@
+appId: com.eyego.driver
+name: Trip ends while offline, driver stays offline
+---
+- extendedWaitUntil: { visible: { text: "Trip complete" }, timeout: 30000 }
+- scrollUntilVisible: { element: { text: "Done" }, direction: DOWN, timeout: 20000 }
+- tapOn: "Done"
+- repeat:
+    while: { notVisible: { text: "Go online" } }
+    times: 4
+    commands:
+      - tapOn: { text: "Skip|Not now|Close|OK|Got it", optional: true }
+- extendedWaitUntil: { visible: { text: "Go online" }, timeout: 30000 }
+- takeScreenshot: driver-home-after-offline

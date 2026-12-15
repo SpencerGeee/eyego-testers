@@ -1,0 +1,14 @@
+appId: com.eyego.driver
+name: Going offline mid-trip asks first, and the trip carries on
+---
+- tapOn: "Back"
+- extendedWaitUntil: { visible: { text: "Go offline" }, timeout: 20000 }
+- takeScreenshot: driver-home-mid-trip
+- tapOn: "Go offline"
+- extendedWaitUntil: { visible: { text: "You have a trip in progress" }, timeout: 10000 }
+- takeScreenshot: driver-offline-dialog
+- tapOn: "Go offline"
+- extendedWaitUntil: { visible: { text: "Go online" }, timeout: 20000 }
+- takeScreenshot: driver-offline-mid-trip
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: { text: "Complete trip" }, timeout: 60000 }
