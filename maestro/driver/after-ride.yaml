@@ -2,10 +2,16 @@ appId: com.eyego.driver
 name: Driver trip ends, back Home online
 ---
 - takeScreenshot: driver-ride-ended
+# "Rate your passengers" and "Done" sit below the earnings card (core-ride 49422838271).
+- extendedWaitUntil: { visible: { text: "Trip complete" }, timeout: 30000 }
+- scrollUntilVisible: { element: { text: "Done" }, direction: DOWN, timeout: 20000 }
+- assertVisible: { text: "Rate your passengers|Your ratings for this trip are saved." }
+- takeScreenshot: driver-complete-actions
+- tapOn: "Done"
 - repeat:
     while: { notVisible: { text: "ONLINE" } }
-    times: 6
+    times: 4
     commands:
-      - tapOn: { text: "Skip|Done|Not now|Close|Back to home|Submit", optional: true }
+      - tapOn: { text: "Skip|Not now|Close|OK|Got it", optional: true }
 - extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }
 - takeScreenshot: driver-home-after
