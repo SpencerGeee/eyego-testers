@@ -3,6 +3,7 @@
 # driver = emulator-5556. Installs the apks from dl/ and sets each phone's GPS.
 set -euo pipefail
 # Any failure: show the emulator logs in the plain job log (results are encrypted).
+# shellcheck disable=SC2154  # f is the loop variable inside the trap
 trap 'echo "failed at line $LINENO"; for f in results/$RUN/*-emulator.log; do echo "== $f"; tail -25 "$f"; done' ERR
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
 sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
