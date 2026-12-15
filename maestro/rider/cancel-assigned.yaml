@@ -9,11 +9,14 @@ name: Rider cancels after accept, with a reason; fee line shown
       - tapOn: "Show more"
 - scrollUntilVisible: { element: { text: "Cancel ride" }, direction: DOWN, timeout: 20000, centerElement: true }
 - tapOn: "Cancel ride"
-- extendedWaitUntil: { visible: { text: "Why are you cancelling\\?" }, timeout: 20000 }
+- extendedWaitUntil: { visible: { text: "Cancellation policy" }, timeout: 20000 }
 - assertVisible: { text: ".*(cancellation fee|won't be charged).*" }
+# The reasons start below the fold, behind the pinned buttons.
+- scrollUntilVisible: { element: { text: "Changed my plans" }, direction: DOWN, timeout: 20000, centerElement: true }
 - takeScreenshot: rider-cancel-reasons
 - tapOn: "Changed my plans"
-- tapOn: "Cancel Ride"
+# The header says "Cancel ride" too: take the button under "Keep my ride".
+- tapOn: { text: "Cancel Ride", below: { text: "Keep my ride" } }
 - repeat:
     while: { notVisible: { text: "Where to\\?" } }
     times: 5

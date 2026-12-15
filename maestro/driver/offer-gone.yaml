@@ -6,6 +6,6 @@ name: The offer is gone from the driver; driver still online
     while: { notVisible: { text: "ONLINE" } }
     times: 4
     commands:
-      - tapOn: { text: "OK|Got it|Close|Dismiss", optional: true }
+      - tapOn: { text: "OK|Got it|Close", optional: true }
 - extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }
 - takeScreenshot: driver-offer-gone

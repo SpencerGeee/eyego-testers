@@ -1,5 +1,5 @@
 appId: com.eyego.rider
 name: Rider is told the driver cancelled; searching again or Home, not stuck
 ---
-- extendedWaitUntil: { visible: { text: ".*(cancel|Finding|Looking for|Where to).*" }, timeout: 45000 }
+- extendedWaitUntil: { visible: { text: "Your driver cancelled.*|.*(finding|looking for|searching for).*(driver|bus|ride).*" }, timeout: 45000 }
 - takeScreenshot: rider-driver-cancelled
