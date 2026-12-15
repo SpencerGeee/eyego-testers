@@ -7,6 +7,8 @@ name: Rider SOS did not alarm the driver; driver SOS sends and can be marked saf
 - tapOn: "Alert EyeGo safety"
 - extendedWaitUntil: { visible: { text: "SOS active\\. Open.*" }, timeout: 20000 }
 - takeScreenshot: driver-sos-sent
+# The toast lies over the SOS button.
+- extendedWaitUntil: { notVisible: { text: ".*(safety alerted|Our safety team has this trip).*" }, timeout: 15000 }
 - tapOn: "SOS active\\. Open.*"
 - tapOn: "I.m safe now"
 - extendedWaitUntil: { visible: { text: "Emergency SOS" }, timeout: 20000 }

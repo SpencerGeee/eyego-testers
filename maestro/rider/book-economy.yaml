@@ -4,7 +4,13 @@ name: Rider books Economy, cash, Accra Mall -> Osu Oxford Street
 - launchApp
 - extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
 - tapOn: "Where to\\?"
-- tapOn: "Choose destination"
+# One tap can land while the screen is still sliding in (things-wrong-a 49545935637).
+- repeat:
+    while: { notVisible: { text: "Search a place, business or landmark" } }
+    times: 3
+    commands:
+      - tapOn: { text: "Choose destination", optional: true }
+      - extendedWaitUntil: { visible: { text: "Search a place, business or landmark" }, timeout: 8000, optional: true }
 - tapOn: "Search a place, business or landmark"
 # adb input into this controlled field can drop/reorder keys ("Oxfor tSreet Osu",
 # core-ride 49320264231): erase and retype until a result row shows.
