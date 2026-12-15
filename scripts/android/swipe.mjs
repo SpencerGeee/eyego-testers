@@ -35,7 +35,8 @@ while (Date.now() < deadline) {
       const x = Math.round((x1 + x2) / 2);
       for (let i = 0; i < Number(taps); i++) {
         if (i) execFileSync('sleep', ['2']);
-        execFileSync('adb', ['-s', dev, 'shell', 'input', 'tap', `${x}`, `${y}`]);
+        // A held press, not `input tap`: the zero-length tap never reached the offer card's Pass (things-wrong-a 49410290168, 49418910675).
+        execFileSync('adb', ['-s', dev, 'shell', 'input', 'swipe', `${x}`, `${y}`, `${x}`, `${y}`, '150']);
       }
       console.log(`tapped '${pattern}' x${taps} at ${x},${y}`);
       process.exit(0);
