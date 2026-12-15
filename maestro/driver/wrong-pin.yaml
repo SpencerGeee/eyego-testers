@@ -1,0 +1,19 @@
+appId: com.eyego.driver
+name: Three wrong codes are refused with a message, the right one boards
+---
+# PIN / BADPIN come from run.sh ("pin" step: the latest booking's code).
+- extendedWaitUntil: { visible: { text: "Enter the rider's 4-digit code" }, timeout: 30000 }
+- takeScreenshot: driver-pin-keypad
+- repeat:
+    times: 3
+    commands:
+      - tapOn: "Enter the rider's 4-digit code"
+      - inputText: ${BADPIN}
+      - tapOn: "Board|Got .* cash . Board"
+      - extendedWaitUntil: { visible: { text: "That code doesn't match.*" }, timeout: 15000 }
+- takeScreenshot: driver-pin-wrong
+- tapOn: "Enter the rider's 4-digit code"
+- inputText: ${PIN}
+- tapOn: "Board|Got .* cash . Board"
+- extendedWaitUntil: { notVisible: { text: "Enter the rider's 4-digit code" }, timeout: 30000 }
+- takeScreenshot: driver-pin-right

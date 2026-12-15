@@ -1,0 +1,11 @@
+appId: com.eyego.driver
+name: Three lapsed offers in a row pause the driver, with a banner; Resume works
+---
+# 3 x 90 s offers with the 45 s missed-offer cooldown between them.
+- extendedWaitUntil: { visible: { text: "Requests are paused" }, timeout: 720000 }
+- assertVisible: { text: "We paused requests because you missed 3 offers.*" }
+- takeScreenshot: driver-auto-paused
+- tapOn: "Resume requests"
+- extendedWaitUntil: { notVisible: { text: "Requests are paused" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }
+- takeScreenshot: driver-resumed

@@ -1,0 +1,39 @@
+# things-wrong-a2: scenarios 3, 6, 7 (PLAN.md). Separate from -a so each run stays short.
+driver driver/signin.yaml
+rider rider/signup.yaml
+# 7b. wrong bus code
+rider rider/board-wrong-code.yaml
+# 3. offers lapse: re-offered after the cooldown, auto-pause after three, Resume
+rider rider/book-economy.yaml
+driver driver/offer-shown.yaml
+driver driver/auto-paused.yaml
+rider rider/cancel-searching.yaml
+driver driver/offer-gone.yaml
+# 6. rider no-show: refused before the 3 min wait is up, allowed after
+rider rider/book-economy.yaml
+swipe driver Swipe to accept 150
+driver driver/on-trip.yaml
+gps driver 5.6220 -0.1735
+sleep 10
+swipe? driver I.m at the pickup 20
+sleep 190
+driver driver/no-show.yaml
+db status CANCELLED DRIVER
+rider rider/no-show-told.yaml
+# 7. boarding PIN: wrong three times, then right
+gps driver 5.6150 -0.1650
+rider rider/pin-on.yaml
+rider rider/book-economy.yaml
+swipe driver Swipe to accept 150
+rider rider/pin-shown.yaml
+gps driver 5.6220 -0.1735
+sleep 10
+swipe? driver I.m at the pickup 20
+swipe driver .*Swipe to board.*|Start the ride 60
+pin
+driver driver/wrong-pin.yaml
+driver driver/depart.yaml
+gps driver 5.5560 -0.1820
+sleep 10
+swipe driver Complete trip 60
+db trip-completed

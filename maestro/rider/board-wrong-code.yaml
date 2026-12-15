@@ -1,0 +1,21 @@
+appId: com.eyego.rider
+name: Wrong bus codes say so, and too many are refused
+---
+- openLink: "eyego://ride/board-code"
+- extendedWaitUntil: { visible: { text: "Board this bus" }, timeout: 30000 }
+- tapOn: "Bus boarding code"
+- inputText: "ZZZ9"
+- hideKeyboard
+- tapOn: "Find my bus"
+- extendedWaitUntil: { visible: { text: "No bus with code ZZZ9.*" }, timeout: 15000 }
+- takeScreenshot: rider-wrong-bus-code
+# 5 wrong codes per 10 min, then the server stops answering them.
+- repeat:
+    while: { notVisible: { text: "Too many wrong codes.*" } }
+    times: 7
+    commands:
+      - tapOn: "Find my bus"
+- assertVisible: { text: "Too many wrong codes.*" }
+- takeScreenshot: rider-bus-code-locked
+- tapOn: "Back"
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }

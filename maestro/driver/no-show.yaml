@@ -1,0 +1,11 @@
+appId: com.eyego.driver
+name: Driver marks the trip a no-show after the wait; back online
+---
+- tapOn: "Manage"
+- scrollUntilVisible: { element: { text: "Mark this trip as a no-show|No-show" }, direction: DOWN, timeout: 20000 }
+- takeScreenshot: driver-no-show-button
+- tapOn: "Mark this trip as a no-show|No-show"
+- extendedWaitUntil: { visible: { text: "Nobody showed up\\?" }, timeout: 10000 }
+- tapOn: "Mark No Show"
+- extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }
+- takeScreenshot: driver-home-after-no-show

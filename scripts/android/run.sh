@@ -6,6 +6,7 @@
 #   tap2 rider|driver <label re>    tap it twice, 2 s apart (Pass -> Sure?)
 #   gps rider|driver <lat> <lng>    move that phone
 #   db <check> [args]               server truth (scripts/android/db.sh)
+#   pin                             read the latest booking's ride code; flows get ${PIN} and a wrong ${BADPIN}
 #   sleep <secs>
 # Steps run in order; a failed step fails the suite and STOPS it (later steps
 # depend on the ride state). Debug output (screens + hierarchy) per flow.
@@ -13,7 +14,7 @@ set -uo pipefail
 suite=${1:?suite}
 out="results/$RUN"; mkdir -p "$out"
 dev() { [ "$1" = driver ] && echo emulator-5556 || echo emulator-5554; }
-n=0; fail=0
+n=0; fail=0; PIN=""; BADPIN=""
 # Live GPS: a real phone keeps reporting; one fix at boot was missed by the app
 # ("We don't have a pin for your pickup yet", core-ride 49155931174). Re-send each
 # phone's current point every 3 s; `gps` steps just change the point.
@@ -36,7 +37,7 @@ revive() {
 run_step() {
   case "$kind" in
     rider|driver)
-      maestro --device "$(dev "$kind")" test "maestro/$a" --debug-output "$out/$step" --format junit --output "$out/$step.xml" > "$out/$step.log" 2>&1 ;;
+      maestro --device "$(dev "$kind")" test -e PIN="$PIN" -e BADPIN="$BADPIN" "maestro/$a" --debug-output "$out/$step" --format junit --output "$out/$step.xml" > "$out/$step.log" 2>&1 ;;
     swipe|swipe\?) # label may have spaces; a trailing number is the timeout. swipe? = only if it shows up
       local secs=90 label=$rest last=${rest##* }
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
@@ -45,6 +46,10 @@ run_step() {
       SHOT="$out/$step" node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1 ;;
     gps) echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log" ;;
     db) bash scripts/android/db.sh "$a" $rest > "$out/$step.log" 2>&1 ;;
+    pin)
+      PIN=$(psql "$DATABASE_URL" -Atc "select \"boardingPin\" from \"Booking\" order by \"createdAt\" desc limit 1")
+      [[ "$PIN" =~ ^[0-9]{4}$ ]] || { echo "latest booking has no ride code ('$PIN')" > "$out/$step.log"; return 1; }
+      BADPIN=$(printf %04d $(( (10#$PIN + 1) % 10000 ))); echo "pin $PIN, wrong $BADPIN" > "$out/$step.log" ;;
     sleep) sleep "$a" ;;
     *) echo "unknown step kind: $kind" > "$out/$step.log"; return 1 ;;
   esac

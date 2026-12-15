@@ -1,0 +1,5 @@
+appId: com.eyego.rider
+name: Rider phone shows the ride code
+---
+- extendedWaitUntil: { visible: { text: "(?i)verify your ride|Your ride code is.*" }, timeout: 45000 }
+- takeScreenshot: rider-pin-shown

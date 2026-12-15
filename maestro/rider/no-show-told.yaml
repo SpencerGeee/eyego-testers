@@ -1,0 +1,12 @@
+appId: com.eyego.rider
+name: Rider is told about the no-show and gets back to a clean Home
+---
+- extendedWaitUntil: { visible: { text: "Your driver cancelled|You were marked as a no-show|.*no-show.*" }, timeout: 45000 }
+- takeScreenshot: rider-no-show-told
+- repeat:
+    while: { visible: { text: "Your driver cancelled|You were marked as a no-show" } }
+    times: 4
+    commands:
+      - tapOn: { text: "Close|Dismiss|Not now|Done|Got it|Back to home", optional: true }
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- takeScreenshot: rider-home-after-no-show

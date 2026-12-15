@@ -6,4 +6,6 @@ name: Rider cancels while searching (free), lands Home
 - takeScreenshot: rider-cancel-confirm
 - tapOn: "Cancel request"
 - extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+# Home stays mounted under the trip surface, so "Where to?" alone proves nothing.
+- extendedWaitUntil: { notVisible: { text: "Cancel request|Cancel ride|(?i)finding your driver" }, timeout: 30000 }
 - takeScreenshot: rider-home-after-cancel

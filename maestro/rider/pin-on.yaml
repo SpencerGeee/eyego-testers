@@ -1,0 +1,9 @@
+appId: com.eyego.rider
+name: Rider turns on Verify my ride
+---
+- openLink: "eyego://profile/safety"
+- extendedWaitUntil: { visible: { text: "Verify my ride" }, timeout: 30000 }
+- tapOn: "Verify my ride"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: rider-pin-on
+- assertNotVisible: { text: ".*Verify my ride is unchanged.*" }

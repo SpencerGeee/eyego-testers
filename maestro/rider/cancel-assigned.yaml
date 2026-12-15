@@ -13,4 +13,6 @@ name: Rider cancels after accept, with a reason; fee line shown
     commands:
       - tapOn: { text: "OK|Got it|Done|Close|Back to home", optional: true }
 - extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+# Home stays mounted under the trip surface, so "Where to?" alone proves nothing.
+- extendedWaitUntil: { notVisible: { text: "Cancel request|Cancel ride|(?i)finding your driver" }, timeout: 30000 }
 - takeScreenshot: rider-home-after-cancel
