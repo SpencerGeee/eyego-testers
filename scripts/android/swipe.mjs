@@ -46,7 +46,7 @@ while (Date.now() < deadline) {
       const top = topAt(tree, x, y)?.attributes ?? {};
       console.log(`top at ${x},${y}: ${top.class ?? '?'} "${top.accessibilityText || top.text || ''}" ${top.bounds}`);
       for (let i = 0; i < Number(taps); i++) {
-        if (i) execFileSync('sleep', ['2']);
+        if (i) execFileSync('sleep', ['1']); // plus the 0.5 s and the screencap: stays inside the 4 s arm window
         // What the tap did, for the step's artefacts (SHOT = results/<run>/<step>).
         const shot = (n) => process.env.SHOT && execFileSync('sh', ['-c', `adb -s ${dev} exec-out screencap -p > "${process.env.SHOT}-${n}.png"`]);
         // A held press, not `input tap`: the zero-length tap never reached the offer card's Pass (things-wrong-a 49410290168, 49418910675).
