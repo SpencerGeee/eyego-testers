@@ -8,7 +8,7 @@ name: Driver cancels after accept, with a reason; back online
     times: 3
     commands:
       - tapOn: "Show more"
-- scrollUntilVisible: { element: { text: "Cancel this trip|Cancel trip" }, direction: DOWN, timeout: 20000 }
+- scrollUntilVisible: { element: { text: "Cancel this trip|Cancel trip" }, direction: DOWN, timeout: 20000, centerElement: true }
 - tapOn: "Cancel this trip|Cancel trip"
 - extendedWaitUntil: { visible: { text: "Schedule conflict" }, timeout: 20000 }
 - takeScreenshot: driver-cancel-reasons

@@ -1,6 +1,13 @@
 appId: com.eyego.rider
 name: Rider cancels after accept, with a reason; fee line shown
 ---
+# "Cancel ride" is the last row of the trip sheet: open it fully first.
+- repeat:
+    while: { visible: { text: "Show more" } }
+    times: 3
+    commands:
+      - tapOn: "Show more"
+- scrollUntilVisible: { element: { text: "Cancel ride" }, direction: DOWN, timeout: 20000, centerElement: true }
 - tapOn: "Cancel ride"
 - extendedWaitUntil: { visible: { text: "Why are you cancelling\\?" }, timeout: 20000 }
 - assertVisible: { text: ".*(cancellation fee|won't be charged).*" }
