@@ -2,7 +2,12 @@ appId: com.eyego.driver
 name: Driver cancels after accept, with a reason; back online
 ---
 # The two bad endings sit at the bottom of the Manage section.
-- tapOn: "Manage"
+# The grabber steps the sheet up one stop per tap; "Show less" = full.
+- repeat:
+    while: { visible: { text: "Show more" } }
+    times: 3
+    commands:
+      - tapOn: "Show more"
 - scrollUntilVisible: { element: { text: "Cancel this trip|Cancel trip" }, direction: DOWN, timeout: 20000 }
 - tapOn: "Cancel this trip|Cancel trip"
 - extendedWaitUntil: { visible: { text: "Schedule conflict" }, timeout: 20000 }

@@ -1,7 +1,12 @@
 appId: com.eyego.driver
 name: Driver marks the trip a no-show after the wait; back online
 ---
-- tapOn: "Manage"
+# The grabber steps the sheet up one stop per tap; "Show less" = full.
+- repeat:
+    while: { visible: { text: "Show more" } }
+    times: 3
+    commands:
+      - tapOn: "Show more"
 - scrollUntilVisible: { element: { text: "Mark this trip as a no-show|No-show" }, direction: DOWN, timeout: 20000 }
 - takeScreenshot: driver-no-show-button
 - tapOn: "Mark this trip as a no-show|No-show"

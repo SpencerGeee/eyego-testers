@@ -1,5 +1,5 @@
 appId: com.eyego.rider
-name: Rider is not stuck: still searching, or told there are no drivers
+name: Rider is not stuck, still searching, or told there are no drivers
 ---
 - extendedWaitUntil: { visible: { text: ".*(Cancel request|Try again|No drivers|Schedule this ride).*" }, timeout: 30000 }
 - takeScreenshot: rider-after-pass
