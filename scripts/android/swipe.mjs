@@ -11,6 +11,15 @@ const [dev, pattern, timeoutSec = '90', taps = '0'] = process.argv.slice(2);
 const re = new RegExp(`^(?:${pattern})$`, 'i');
 const deadline = Date.now() + Number(timeoutSec) * 1000;
 
+// The topmost node under a point: the last one in draw order that contains it.
+function topAt(node, x, y, hit = null) {
+  const b = (node.attributes?.bounds ?? '').match(/\d+/g)?.map(Number);
+  if (b && b[0] <= x && x <= b[2] && b[1] <= y && y <= b[3]) hit = node;
+  for (const c of node.children ?? []) hit = topAt(c, x, y, hit);
+  return hit;
+}
+let tree = null;
+
 function find(node) {
   const a = node.attributes ?? {};
   const label = a.accessibilityText || a.text || '';
@@ -26,17 +35,23 @@ while (Date.now() < deadline) {
   let bounds = null;
   try {
     const json = execFileSync('maestro', ['--device', dev, 'hierarchy'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    bounds = find(JSON.parse(json.slice(json.indexOf('{'))));
+    tree = JSON.parse(json.slice(json.indexOf('{')));
+    bounds = find(tree);
   } catch {}
   if (bounds) {
     const [x1, y1, x2, y2] = bounds.match(/\d+/g).map(Number);
     const h = y2 - y1, y = Math.round((y1 + y2) / 2);
     if (Number(taps) > 0) {
       const x = Math.round((x1 + x2) / 2);
+      const top = topAt(tree, x, y)?.attributes ?? {};
+      console.log(`top at ${x},${y}: ${top.class ?? '?'} "${top.accessibilityText || top.text || ''}" ${top.bounds}`);
       for (let i = 0; i < Number(taps); i++) {
         if (i) execFileSync('sleep', ['2']);
+        // What the tap did, for the step's artefacts (SHOT = results/<run>/<step>).
+        const shot = (n) => process.env.SHOT && execFileSync('sh', ['-c', `adb -s ${dev} exec-out screencap -p > "${process.env.SHOT}-${n}.png"`]);
         // A held press, not `input tap`: the zero-length tap never reached the offer card's Pass (things-wrong-a 49410290168, 49418910675).
         execFileSync('adb', ['-s', dev, 'shell', 'input', 'swipe', `${x}`, `${y}`, `${x}`, `${y}`, '150']);
+        execFileSync('sleep', ['0.5']); shot(`after-tap${i + 1}`);
       }
       console.log(`tapped '${pattern}' x${taps} at ${x},${y}`);
       process.exit(0);

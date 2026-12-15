@@ -42,7 +42,7 @@ run_step() {
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
       node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1 || [ "$kind" = "swipe?" ] ;;
     tap2) # tap2 rider|driver <label re>: two adb taps 2 s apart (arm + confirm controls)
-      node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1 ;;
+      SHOT="$out/$step" node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1 ;;
     gps) echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log" ;;
     db) bash scripts/android/db.sh "$a" $rest > "$out/$step.log" 2>&1 ;;
     sleep) sleep "$a" ;;
@@ -57,7 +57,7 @@ while read -r -u 3 kind a rest; do   # fd 3: adb/maestro must not eat the suite 
     revived=0; for w in rider driver; do revive $w && revived=1; done
     [ "$revived" = 1 ] && { mv "$out/$step.log" "$out/$step.before-revive.log" 2>/dev/null; run_step; ok=$?; }
   fi
-  if [ "$ok" = 0 ]; then echo "PASS $step $( [[ "$kind" =~ ^(swipe|swipe\?|tap2|db)$ ]] && tail -1 "$out/$step.log")"
+  if [ "$ok" = 0 ]; then echo "PASS $step $( [[ "$kind" =~ ^(swipe|swipe\?|tap2|db)$ ]] && tail -2 "$out/$step.log" | tr "\n" " ")"
   else echo "FAIL $step"; tail -15 "$out/$step.log"; fail=1; break; fi
 done 3< "maestro/suites/$suite.txt"
 # What each phone shows at the end: the map for writing the next flows.
