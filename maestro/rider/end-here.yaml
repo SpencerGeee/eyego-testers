@@ -1,0 +1,19 @@
+appId: com.eyego.rider
+name: Rider ends the ride early where they are; new fare confirmed
+---
+- assertNotVisible: { text: ".*SOS active.*" }
+- repeat:
+    while: { visible: { text: "Show more" } }
+    times: 3
+    commands:
+      - tapOn: "Show more"
+- scrollUntilVisible: { element: { text: "End the trip here.*|End trip here" }, direction: DOWN, timeout: 20000, centerElement: true }
+- tapOn: "End the trip here.*|End trip here"
+- extendedWaitUntil: { visible: { text: "New fare.*" }, timeout: 40000 }
+- takeScreenshot: rider-end-here-quote
+# Half the distance must cost less: "(−GH₵..)".
+- assertVisible: { text: "New fare.*\\(−.*" }
+- tapOn: "Confirm GH.*"
+- extendedWaitUntil: { notVisible: { text: "New fare.*" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { text: ".*(Destination changed|Your driver has the new route).*" }, timeout: 20000 }
+- takeScreenshot: rider-end-here-done

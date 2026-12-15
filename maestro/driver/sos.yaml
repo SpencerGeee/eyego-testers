@@ -1,0 +1,13 @@
+appId: com.eyego.driver
+name: Rider SOS did not alarm the driver; driver SOS sends and can be marked safe
+---
+- assertVisible: "Complete trip"
+- assertNotVisible: { text: ".*SOS active.*|.*(rider|passenger).*(SOS|emergency).*" }
+- tapOn: "Emergency SOS"
+- tapOn: "Alert EyeGo safety"
+- extendedWaitUntil: { visible: { text: "SOS active\\. Open.*" }, timeout: 20000 }
+- takeScreenshot: driver-sos-sent
+- tapOn: "SOS active\\. Open.*"
+- tapOn: "I.m safe now"
+- extendedWaitUntil: { visible: { text: "Emergency SOS" }, timeout: 20000 }
+- takeScreenshot: driver-sos-safe

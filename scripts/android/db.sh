@@ -24,5 +24,10 @@ case "${1:?check}" in
     n=$(q "select count(*) from \"DispatchAction\" where action = '$2' and \"tripId\" = (select id from \"Trip\" order by \"createdAt\" desc limit 1)")
     echo "$2 actions on the latest trip: $n"
     [ "$n" -gt 0 ] || exit 1 ;;
+  sos)
+    # db sos <n>: the latest trip has n alerts, each from a different person.
+    n=$(q "select count(distinct \"userId\") from \"SosEvent\" where \"tripId\" = (select id from \"Trip\" order by \"createdAt\" desc limit 1)")
+    echo "people who raised SOS on the latest trip: $n"
+    [ "$n" = "$2" ] || exit 1 ;;
   *) echo "unknown check $1"; exit 1 ;;
 esac

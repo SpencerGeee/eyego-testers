@@ -1,0 +1,7 @@
+appId: com.eyego.driver
+name: Driver app killed en route comes back to the trip
+---
+- stopApp
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: { text: "I.m at the pickup" }, timeout: 60000 }
+- takeScreenshot: driver-relaunched-en-route

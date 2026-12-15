@@ -1,0 +1,7 @@
+appId: com.eyego.driver
+name: Driver app killed in trip comes back to the trip
+---
+- stopApp
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: { text: "Complete trip" }, timeout: 60000 }
+- takeScreenshot: driver-relaunched-in-trip

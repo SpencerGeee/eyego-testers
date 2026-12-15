@@ -1,0 +1,32 @@
+# things-wrong 8, 9, 11 (PLAN.md): one ride with everything going on mid-trip.
+driver driver/signin.yaml
+rider rider/signup.yaml
+rider rider/book-economy.yaml
+swipe driver Swipe to accept 120
+driver driver/on-trip.yaml
+rider rider/assigned.yaml
+# 11. app killed en route
+rider rider/relaunch-trip.yaml
+driver driver/relaunch-en-route.yaml
+gps driver 5.6220 -0.1735
+sleep 10
+swipe? driver I.m at the pickup 20
+swipe driver .*Swipe to board.*|Start the ride 60
+driver driver/depart.yaml
+# 11. app killed in trip
+rider rider/relaunch-trip.yaml
+driver driver/relaunch-in-trip.yaml
+# 9. SOS on both sides, neither alarms the other
+rider rider/sos.yaml
+db sos 1
+driver driver/sos.yaml
+db sos 2
+# 8. rider ends the ride half way
+gps driver 5.5900 -0.1770
+gps rider 5.5900 -0.1770
+sleep 45
+rider rider/end-here.yaml
+swipe driver Complete trip 60
+db trip-completed
+rider rider/after-ride.yaml
+driver driver/after-ride.yaml

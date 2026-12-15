@@ -1,0 +1,23 @@
+appId: com.eyego.rider
+name: Rider SOS is confirmed, sent once, and can be marked safe
+---
+- repeat:
+    while: { visible: { text: "Show more" } }
+    times: 3
+    commands:
+      - tapOn: "Show more"
+- scrollUntilVisible: { element: { text: "Emergency and safety" }, direction: DOWN, timeout: 20000, centerElement: true }
+- tapOn: "Emergency and safety"
+- extendedWaitUntil: { visible: { text: "In an emergency" }, timeout: 20000 }
+- tapOn: { text: "Not Now", optional: true }
+- takeScreenshot: rider-sos-screen
+- tapOn: "Send an SOS alert to EyeGo safety"
+- extendedWaitUntil: { visible: { text: "Alert EyeGo safety\\?" }, timeout: 10000 }
+- tapOn: "Send alert"
+- extendedWaitUntil: { visible: { text: "I.m safe now.*" }, timeout: 30000 }
+- takeScreenshot: rider-sos-sent
+- tapOn: "I.m safe now.*"
+- extendedWaitUntil: { visible: { text: "You told us you are safe.*" }, timeout: 20000 }
+- takeScreenshot: rider-sos-safe
+- tapOn: "Go back"
+- extendedWaitUntil: { notVisible: { text: "In an emergency" }, timeout: 15000 }

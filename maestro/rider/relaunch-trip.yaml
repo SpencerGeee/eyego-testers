@@ -1,0 +1,8 @@
+appId: com.eyego.rider
+name: Rider app killed mid-trip comes back signed in, on the live trip
+---
+- stopApp
+- launchApp: { stopApp: true }
+# The driver's card only exists on the trip surface.
+- extendedWaitUntil: { visible: { text: ".*(Kwame|HiAce).*" }, timeout: 60000 }
+- takeScreenshot: rider-relaunched
