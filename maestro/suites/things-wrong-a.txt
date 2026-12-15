@@ -9,7 +9,8 @@ driver driver/offer-gone.yaml
 db status CANCELLED RIDER
 # 2. driver passes: logged DECLINED, rider not stuck
 rider rider/book-economy.yaml
-driver driver/offer-shown.yaml
+# No Maestro offer-shown first: its ~25 s of overhead plus the dump left the taps
+# past the 45 s offer window (49425792705). tap2 waits for the card itself.
 tap2 driver Pass|Pass on this trip
 driver driver/offer-gone.yaml
 db action DECLINED
