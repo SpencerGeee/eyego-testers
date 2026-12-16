@@ -29,5 +29,10 @@ case "${1:?check}" in
     n=$(q "select count(distinct \"userId\") from \"SosEvent\" where \"tripId\" = (select id from \"Trip\" order by \"createdAt\" desc limit 1)")
     echo "people who raised SOS on the latest trip: $n"
     [ "$n" = "$2" ] || exit 1 ;;
+  dropoff)
+    # db dropoff <lat>: the latest trip now ends within ~1 km of that latitude.
+    row=$(q "select \"dropoffLat\", abs(\"dropoffLat\" - $2) < 0.01 from \"Trip\" order by \"createdAt\" desc limit 1")
+    echo "dropoffLat|near $2 = $row"
+    [ "${row##*|}" = t ] || exit 1 ;;
   *) echo "unknown check $1"; exit 1 ;;
 esac

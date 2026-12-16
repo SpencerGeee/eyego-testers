@@ -15,5 +15,6 @@ name: Rider ends the ride early where they are; new fare confirmed
 - assertVisible: { text: "New fare.*\\(−.*" }
 - tapOn: "Confirm GH.*"
 - extendedWaitUntil: { notVisible: { text: "New fare.*" }, timeout: 10000 }
-- extendedWaitUntil: { visible: { text: ".*(Destination changed|Your driver has the new route).*" }, timeout: 20000 }
+# Not the toast: it is gone before Maestro returns from the tap. The old drop-off must go.
+- extendedWaitUntil: { notVisible: { text: ".*Oxford.*" }, timeout: 20000 }
 - takeScreenshot: rider-end-here-done

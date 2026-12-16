@@ -26,6 +26,7 @@ gps driver 5.5900 -0.1770
 gps rider 5.5900 -0.1770
 sleep 45
 rider rider/end-here.yaml
+db dropoff 5.5900
 swipe driver Complete trip 60
 db trip-completed
 rider rider/after-ride.yaml
