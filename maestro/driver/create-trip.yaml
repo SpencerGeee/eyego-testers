@@ -19,8 +19,6 @@ name: Driver publishes a 4-seat Economy trip to Osu Oxford Street
       - extendedWaitUntil: { visible: { text: ".*Oxford.*", index: 1 }, timeout: 20000, optional: true }
 - hideKeyboard
 - tapOn: { text: ".*Oxford.*", index: 1 }
-- extendedWaitUntil: { visible: { text: "Confirm Location" }, timeout: 15000 }
-- tapOn: "Confirm Location"
 - extendedWaitUntil: { visible: { text: ".*Oxford.*" }, timeout: 15000 }
 - takeScreenshot: driver-create-route
 - tapOn: "Continue"

@@ -8,7 +8,12 @@ name: Rider messages the driver, one message near 200 characters
 - tapOn: "Send message"
 - extendedWaitUntil: { visible: { text: ".*First message.*" }, timeout: 15000 }
 - tapOn: "Message your driver.*"
-- inputText: "Hello driver I am standing by the main gate next to the pharmacy in a blue shirt with two small bags please call me when you are close because the road is busy today and I may not see you END200"
+# In pieces: Maestro gives up on one inputText after 2 min, the emulator types slower (49790732359).
+- inputText: "Hello driver I am standing by the main gate "
+- inputText: "next to the pharmacy in a blue shirt with "
+- inputText: "two small bags please call me when you are "
+- inputText: "close because the road is busy today and I "
+- inputText: "may not see you END200"
 - tapOn: "Send message"
 - extendedWaitUntil: { visible: { text: ".*END200.*" }, timeout: 15000 }
 - hideKeyboard

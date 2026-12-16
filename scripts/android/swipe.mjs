@@ -19,6 +19,7 @@ function topAt(node, x, y, hit = null) {
   return hit;
 }
 let tree = null;
+let swipes = 0;
 
 function find(node) {
   const a = node.attributes ?? {};
@@ -31,7 +32,7 @@ function find(node) {
   return null;
 }
 
-while (Date.now() < deadline) {
+while (swipes || Date.now() < deadline) {
   let bounds = null;
   try {
     const json = execFileSync('maestro', ['--device', dev, 'hierarchy'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -59,8 +60,13 @@ while (Date.now() < deadline) {
     const from = x1 + Math.round(h / 2), to = x2 - Math.round(h / 4);
     execFileSync('adb', ['-s', dev, 'shell', 'input', 'swipe', `${from}`, `${y}`, `${to}`, `${y}`, '900']);
     console.log(`swiped '${pattern}' ${from},${y} -> ${to},${y}`);
-    process.exit(0);
+    // A loaded emulator can drop the drag (things-wrong-b 49785527427: no request, thumb back
+    // at rest). Look again: still the same control means it did not take. 3 tries at most.
+    if (++swipes >= 3) process.exit(0);
+    execFileSync('sleep', ['4']);
+    continue;
   }
+  if (swipes) process.exit(0); // the control changed: the swipe took
   execFileSync('sleep', ['3']);
 }
 console.log(`no element matching '${pattern}' within ${timeoutSec}s`);
