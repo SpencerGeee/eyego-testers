@@ -5,6 +5,8 @@ name: Seeded driver signs in (240000001) and goes online
 - tapOn: "Phone number"
 - inputText: "240000001"
 - hideKeyboard
+# hideKeyboard is Back: late on a slow phone, it leaves the app (49840411275). Come back to it.
+- launchApp: { stopApp: false }
 - tapOn: "Send Code"
 - extendedWaitUntil: { visible: { text: "\\d{6}" }, timeout: 30000 }
 - copyTextFrom: { text: "\\d{6}" }

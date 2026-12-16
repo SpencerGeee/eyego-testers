@@ -7,6 +7,8 @@ name: Rider signs up (200000001, Ama Owusu)
 - tapOn: "Phone number"
 - inputText: "200000001"
 - hideKeyboard
+# hideKeyboard is Back: late on a slow phone, it leaves the app (49840411275). Come back to it.
+- launchApp: { stopApp: false }
 - tapOn: "Continue"
 # Test build shows the OTP on screen; copy it and type it.
 - extendedWaitUntil: { visible: { text: "Verification code.*" }, timeout: 30000 }
