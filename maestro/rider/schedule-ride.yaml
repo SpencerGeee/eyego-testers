@@ -27,10 +27,12 @@ name: Rider schedules a ride, finds it in the list, cancels it
 - extendedWaitUntil: { visible: { text: "Scheduled rides" }, timeout: 30000 }
 - extendedWaitUntil: { visible: { text: ".*Oxford.*" }, timeout: 20000 }
 - takeScreenshot: rider-scheduled-list
-- scrollUntilVisible: { element: { text: "Cancel" }, direction: DOWN, timeout: 15000, centerElement: true }
-- tapOn: "Cancel"
+# The next ride is the hero card; its cancel is on the detail page.
+- tapOn: "View scheduled ride details"
+- scrollUntilVisible: { element: { text: "Cancel this ride" }, direction: DOWN, timeout: 20000, centerElement: true }
+- tapOn: "Cancel this ride"
 - extendedWaitUntil: { visible: { text: "Cancel scheduled ride\\?" }, timeout: 10000 }
 - tapOn: "(?i)Cancel ride"
-- extendedWaitUntil: { notVisible: { text: "Cancel scheduled ride\\?" }, timeout: 10000 }
-- extendedWaitUntil: { notVisible: { text: "Cancel" }, timeout: 20000 }
+- extendedWaitUntil: { visible: { text: "Scheduled rides" }, timeout: 20000 }
+- extendedWaitUntil: { notVisible: { text: "NEXT SCHEDULED RIDE" }, timeout: 20000 }
 - takeScreenshot: rider-schedule-cancelled

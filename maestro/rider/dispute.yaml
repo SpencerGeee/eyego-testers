@@ -9,8 +9,8 @@ name: Rider reports a wrong fare from the receipt and sees its status
 - scrollUntilVisible: { element: { text: "Describe what happened.*" }, direction: DOWN, timeout: 15000 }
 - tapOn: "Describe what happened.*"
 - inputText: "Charged more than the quote"
-- hideKeyboard
-- scrollUntilVisible: { element: { text: "Submit Report" }, direction: DOWN, timeout: 15000 }
+# No hideKeyboard: on Android it is Back, which left the page (49808174047). The button rides the keyboard.
+- extendedWaitUntil: { visible: { text: "Submit Report" }, timeout: 10000 }
 - takeScreenshot: rider-dispute-filled
 - tapOn: "Submit Report"
 - extendedWaitUntil: { visible: { text: "Report Submitted" }, timeout: 20000 }
