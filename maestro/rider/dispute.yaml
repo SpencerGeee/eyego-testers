@@ -6,10 +6,12 @@ name: Rider reports a wrong fare from the receipt and sees its status
 - tapOn: "Report an issue or something left in the car"
 - extendedWaitUntil: { visible: { text: "Report an Issue" }, timeout: 20000 }
 - tapOn: "Incorrect fare"
-- scrollUntilVisible: { element: { text: "Describe what happened.*" }, direction: DOWN, timeout: 15000 }
+# Centred: half below the fold, the tap landed on Submit Report under it (49826739026).
+- scrollUntilVisible: { element: { text: "Describe what happened.*" }, direction: DOWN, timeout: 15000, centerElement: true }
+- waitForAnimationToEnd: { timeout: 3000 }
 - tapOn: "Describe what happened.*"
 - inputText: "Charged more than the quote"
-# No hideKeyboard: on Android it is Back, which left the page (49808174047). The button rides the keyboard.
+# No hideKeyboard: the button rides the keyboard.
 - extendedWaitUntil: { visible: { text: "Submit Report" }, timeout: 10000 }
 - takeScreenshot: rider-dispute-filled
 - tapOn: "Submit Report"
