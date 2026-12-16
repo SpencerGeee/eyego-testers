@@ -3,9 +3,9 @@ name: Rider finds the published bus and books 2 seats, cash
 ---
 - launchApp
 - extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
-- scrollUntilVisible: { element: { text: "Book ECONOMY ride" }, direction: DOWN, timeout: 40000, centerElement: true }
+- scrollUntilVisible: { element: { text: "Scheduled ride to .*Oxford.*" }, direction: DOWN, timeout: 40000, centerElement: true }
 - takeScreenshot: rider-home-bus-card
-- tapOn: "Book ECONOMY ride"
+- tapOn: "Scheduled ride to .*Oxford.*"
 - extendedWaitUntil: { visible: { text: "Book (this seat for|This Seat).*GH.*" }, timeout: 30000 }
 - takeScreenshot: rider-bus-detail
 - tapOn: "Book (this seat for|This Seat).*GH.*"
