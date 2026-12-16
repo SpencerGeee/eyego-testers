@@ -1,0 +1,46 @@
+appId: com.eyego.driver
+name: Driver publishes a 4-seat Economy trip to Osu Oxford Street
+---
+- launchApp
+- extendedWaitUntil: { visible: { text: ".*Create Trip" }, timeout: 45000 }
+- tapOn: ".*Create Trip"
+- extendedWaitUntil: { visible: { text: "Where is this trip going\\?" }, timeout: 20000 }
+- extendedWaitUntil: { notVisible: { text: "Locating you.*" }, timeout: 20000 }
+- tapOn: "Destination"
+- extendedWaitUntil: { visible: { text: "Search for a place" }, timeout: 20000 }
+- tapOn: "Search for a place"
+# Same retype loop as the rider's search field; row 0 is the field itself.
+- repeat:
+    while: { notVisible: { text: ".*Oxford.*", index: 1 } }
+    times: 3
+    commands:
+      - eraseText: 40
+      - inputText: "Oxford Street"
+      - extendedWaitUntil: { visible: { text: ".*Oxford.*", index: 1 }, timeout: 20000, optional: true }
+- hideKeyboard
+- tapOn: { text: ".*Oxford.*", index: 1 }
+- extendedWaitUntil: { visible: { text: "Confirm Location" }, timeout: 15000 }
+- tapOn: "Confirm Location"
+- extendedWaitUntil: { visible: { text: ".*Oxford.*" }, timeout: 15000 }
+- takeScreenshot: driver-create-route
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: { text: "When do you leave\\?" }, timeout: 15000 }
+- takeScreenshot: driver-create-when
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: { text: "How many seats are free\\?" }, timeout: 15000 }
+- repeat:
+    while: { notVisible: { text: "4" } }
+    times: 20
+    commands:
+      - tapOn: { text: "One fewer seat", waitToSettleTimeoutMs: 300 }
+- takeScreenshot: driver-create-seats
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: { text: "Review and publish" }, timeout: 15000 }
+- assertVisible: { text: "4 available" }
+- takeScreenshot: driver-create-review
+- scrollUntilVisible: { element: { text: "Each rider pays" }, direction: DOWN, timeout: 20000 }
+- assertVisible: { text: ".*GH₵.*" }
+- takeScreenshot: driver-create-fare
+- tapOn: "Publish trip"
+- extendedWaitUntil: { visible: { text: "Start trip" }, timeout: 45000 }
+- takeScreenshot: driver-trip-published

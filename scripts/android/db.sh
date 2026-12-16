@@ -34,5 +34,10 @@ case "${1:?check}" in
     row=$(q "select \"dropoffLat\", abs(\"dropoffLat\" - $2) < 0.01 from \"Trip\" order by \"createdAt\" desc limit 1")
     echo "dropoffLat|near $2 = $row"
     [ "${row##*|}" = t ] || exit 1 ;;
+  seats)
+    # db seats <n>: seats taken on the latest trip (seats, not bookings).
+    n=$(q "select coalesce(sum(seats),0) from \"Booking\" where status::text in ('PENDING','SEAT_HELD','CONFIRMED','PAID','BOARDED','COMPLETED') and \"tripId\" = (select id from \"Trip\" order by \"createdAt\" desc limit 1)")
+    echo "seats taken on the latest trip: $n"
+    [ "$n" = "$2" ] || exit 1 ;;
   *) echo "unknown check $1"; exit 1 ;;
 esac

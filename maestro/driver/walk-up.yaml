@@ -1,0 +1,19 @@
+appId: com.eyego.driver
+name: Driver adds a cash walk-up passenger
+---
+- repeat:
+    while: { visible: { text: "Show more" } }
+    times: 3
+    commands:
+      - tapOn: "Show more"
+- scrollUntilVisible: { element: { text: "Add Rider" }, direction: DOWN, timeout: 20000, centerElement: true }
+- takeScreenshot: driver-trip-two-booked
+- tapOn: "Add Rider"
+- extendedWaitUntil: { visible: { text: "How is this passenger paying\\?" }, timeout: 20000 }
+- tapOn: "Cash, no phone"
+- extendedWaitUntil: { visible: { text: "Add cash passenger" }, timeout: 15000 }
+- takeScreenshot: driver-walk-up
+- tapOn: "Add cash passenger"
+- extendedWaitUntil: { notVisible: { text: "Add cash passenger" }, timeout: 20000 }
+- extendedWaitUntil: { visible: { text: "Start trip" }, timeout: 20000 }
+- takeScreenshot: driver-walk-up-added

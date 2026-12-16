@@ -1,0 +1,36 @@
+appId: com.eyego.rider
+name: Rider schedules a ride, finds it in the list, cancels it
+---
+- launchApp
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- tapOn: "(?i)services.*"
+- scrollUntilVisible: { element: { text: "Schedule a Ride" }, direction: DOWN, timeout: 20000, centerElement: true }
+- tapOn: "Schedule a Ride"
+- extendedWaitUntil: { visible: { text: "When should we pick you up\\?" }, timeout: 20000 }
+- scrollUntilVisible: { element: { text: "Change destination" }, direction: DOWN, timeout: 15000, centerElement: true }
+- tapOn: "Change destination"
+- extendedWaitUntil: { visible: { text: "Search a place, business or landmark" }, timeout: 20000 }
+- tapOn: "Search a place, business or landmark"
+- repeat:
+    while: { notVisible: { text: ".*Oxford.*", index: 1 } }
+    times: 3
+    commands:
+      - eraseText: 40
+      - inputText: "Oxford Street"
+      - extendedWaitUntil: { visible: { text: ".*Oxford.*", index: 1 }, timeout: 20000, optional: true }
+- hideKeyboard
+- tapOn: { text: ".*Oxford.*", index: 1 }
+- tapOn: { text: "Confirm Location", optional: true }
+- extendedWaitUntil: { visible: { text: "Schedule for .*" }, timeout: 20000 }
+- takeScreenshot: rider-schedule-filled
+- tapOn: "Schedule for .*"
+- extendedWaitUntil: { visible: { text: "Scheduled rides" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { text: ".*Oxford.*" }, timeout: 20000 }
+- takeScreenshot: rider-scheduled-list
+- scrollUntilVisible: { element: { text: "Cancel" }, direction: DOWN, timeout: 15000, centerElement: true }
+- tapOn: "Cancel"
+- extendedWaitUntil: { visible: { text: "Cancel scheduled ride\\?" }, timeout: 10000 }
+- tapOn: "(?i)Cancel ride"
+- extendedWaitUntil: { notVisible: { text: "Cancel scheduled ride\\?" }, timeout: 10000 }
+- extendedWaitUntil: { notVisible: { text: "Cancel" }, timeout: 20000 }
+- takeScreenshot: rider-schedule-cancelled

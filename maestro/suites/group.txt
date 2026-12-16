@@ -1,0 +1,27 @@
+# group 1, 2, 4, 6, 8 (PLAN.md): publish a bus, book 2 seats, walk-up, run it, scheduled ride.
+driver driver/signin.yaml
+rider rider/signup.yaml
+# 1. driver publishes a 4-seat trip
+driver driver/create-trip.yaml
+# 2. rider books 2 of the 4 seats
+rider rider/book-seats.yaml
+db seats 2
+# 4. walk-up cash passenger
+driver driver/walk-up.yaml
+db seats 3
+# 6. run the trip
+swipe driver Start trip 60
+sleep 5
+swipe? driver I.m at the pickup 30
+swipe driver .*Swipe to board.*|Start the ride 60
+driver driver/depart.yaml
+rider rider/still-on-trip.yaml
+gps driver 5.5560 -0.1820
+gps rider 5.5560 -0.1820
+sleep 10
+swipe driver Complete trip 60
+db trip-completed
+rider rider/after-ride.yaml
+driver driver/after-ride.yaml
+# 8. scheduled ride
+rider rider/schedule-ride.yaml

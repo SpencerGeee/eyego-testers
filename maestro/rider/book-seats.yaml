@@ -1,0 +1,24 @@
+appId: com.eyego.rider
+name: Rider finds the published bus and books 2 seats, cash
+---
+- launchApp
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- scrollUntilVisible: { element: { text: "Book ECONOMY ride" }, direction: DOWN, timeout: 40000, centerElement: true }
+- takeScreenshot: rider-home-bus-card
+- tapOn: "Book ECONOMY ride"
+- extendedWaitUntil: { visible: { text: "Book (this seat for|This Seat).*GH.*" }, timeout: 30000 }
+- takeScreenshot: rider-bus-detail
+- tapOn: "Book (this seat for|This Seat).*GH.*"
+- extendedWaitUntil: { visible: { text: "Pick your seat" }, timeout: 20000 }
+- scrollUntilVisible: { element: { text: "More seats" }, direction: DOWN, timeout: 15000 }
+- tapOn: "More seats"
+- extendedWaitUntil: { visible: { text: "Continue . 2 seats" }, timeout: 10000 }
+- takeScreenshot: rider-two-seats
+- tapOn: "Continue . 2 seats"
+- extendedWaitUntil: { visible: { text: "Pay in Cash" }, timeout: 30000 }
+- tapOn: "Pay in Cash"
+- extendedWaitUntil: { visible: { text: "Confirm Cash Booking.*" }, timeout: 15000 }
+- takeScreenshot: rider-seats-pay
+- tapOn: "Confirm Cash Booking.*"
+- extendedWaitUntil: { visible: { text: ".*(Kwame|HiAce).*" }, timeout: 45000 }
+- takeScreenshot: rider-seats-booked
