@@ -12,14 +12,14 @@ name: Rider schedules a ride, finds it in the list, cancels it
 - extendedWaitUntil: { visible: { text: "Search a place, business or landmark" }, timeout: 20000 }
 - tapOn: "Search a place, business or landmark"
 - repeat:
-    while: { notVisible: { text: ".*Oxford.*", index: 1 } }
+    while: { notVisible: { text: "(?!No places).*Oxford.*", index: 1 } }
     times: 3
     commands:
       - eraseText: 40
       - inputText: "Oxford Street"
-      - extendedWaitUntil: { visible: { text: ".*Oxford.*", index: 1 }, timeout: 20000, optional: true }
+      - extendedWaitUntil: { visible: { text: "(?!No places).*Oxford.*", index: 1 }, timeout: 20000, optional: true }
 - hideKeyboard
-- tapOn: { text: ".*Oxford.*", index: 1 }
+- tapOn: { text: "(?!No places).*Oxford.*", index: 1 }
 - tapOn: { text: "Confirm Location", optional: true }
 - extendedWaitUntil: { visible: { text: "Schedule for .*" }, timeout: 20000 }
 - takeScreenshot: rider-schedule-filled
