@@ -31,7 +31,7 @@ for s in emulator-5554 emulator-5556; do
   timeout 300 adb -s "$s" wait-for-device
   for _ in $(seq 1 150); do [ "$(adb -s "$s" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
   # Animations off: Maestro waits for a still screen, and they only cost time here.
-  for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb -s "$s" shell settings put global $k 0; done; adb -s "$s" shell settings put global hide_error_dialogs 1
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb -s "$s" shell settings put global $k 0; done; adb -s "$s" shell settings put global hide_error_dialogs 1; adb -s "$s" logcat -G 16M
   echo "$s booted $(date +%T)"
 done
 
