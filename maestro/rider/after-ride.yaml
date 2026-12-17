@@ -2,8 +2,9 @@ appId: com.eyego.rider
 name: Rider ride ends, back Home clean
 ---
 - takeScreenshot: rider-ride-ended
+# "Total paid": the receipt is still scrolled down after the report (50028393109).
 # The receipt fills the screen; "Rate your Trip" and "Back to home" are below it (core-ride 49418333479).
-- extendedWaitUntil: { visible: { text: "Arrived safely|Total fare" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { text: "Arrived safely|Total fare|Total paid" }, timeout: 30000 }
 - scrollUntilVisible: { element: { text: "Back to home" }, direction: DOWN, timeout: 20000 }
 - assertVisible: { text: "Rate your Trip|Rate your driver|You rated.*" }
 - takeScreenshot: rider-receipt-actions
