@@ -10,7 +10,8 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
 IMG="system-images;android-34;google_apis;x86_64"
 SDK=$ANDROID_HOME/cmdline-tools/latest/bin
-echo "sdk image $(date +%T)"; (yes || true) | "$SDK/sdkmanager" --install "$IMG" emulator platform-tools >/dev/null
+echo "sdk image $(date +%T)"; # Retried: a corrupted download ends a run before it starts (50091007823).
+for t in 1 2 3; do (yes 2>/dev/null || true) | "$SDK/sdkmanager" --install "$IMG" emulator platform-tools >/dev/null && break; [ $t = 3 ] && exit 1; sleep 10; done
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
