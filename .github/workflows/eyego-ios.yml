@@ -1,0 +1,94 @@
+# The Android suites (maestro/suites) on two iPhone simulators. Maestro, no Claude:
+# costs no usage. `fixes` needs airplane mode, which a simulator does not have.
+name: EyeGo iPhone (scripted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Which flow suite (maestro/suites/<suite>.txt)
+        type: choice
+        options: [smoke, core-ride, things-wrong-a, things-wrong-a2, things-wrong-b, things-wrong-b2, group]
+        default: smoke
+      ref:
+        description: EyeGo-V2 branch or SHA to test
+        default: main
+      apps_from_run:
+        description: Reuse both apps from this earlier run id (skips the ~35 min build). Empty = build.
+        default: ''
+
+jobs:
+  build-rider:
+    if: inputs.apps_from_run == ''
+    uses: SpencerGeee/EyeGo-V2/.github/workflows/ios-sideload.yml@main
+    with: { app: rider, sdk: iphonesimulator, ref: "${{ inputs.ref }}" }
+  build-driver:
+    if: inputs.apps_from_run == ''
+    uses: SpencerGeee/EyeGo-V2/.github/workflows/ios-sideload.yml@main
+    with: { app: driver, sdk: iphonesimulator, ref: "${{ inputs.ref }}" }
+
+  test:
+    needs: [build-rider, build-driver]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      RUN: ios-${{ inputs.suite }}
+      PLATFORM: ios
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'   # first XCTest launch on a loaded 3-core Mac
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: SpencerGeee/EyeGo-V2, ref: "${{ inputs.ref }}", path: eyego }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-sim-app"
+          path: dl
+          run-id: ${{ inputs.apps_from_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Unzip apps
+        run: for a in rider driver; do mkdir -p app/$a && unzip -q dl/$a-sim-app/$a-sim.zip -d app/$a; done
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Latest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          # Maestro sets the location and notification permissions through this.
+          brew install -q wix/brew/applesimutils || echo "::warning::no applesimutils"
+      - name: Backend (Postgres, Redis, API)
+        env:
+          MAPBOX_SECRET_TOKEN: ${{ secrets.MAPBOX_SECRET_TOKEN }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
+        run: |
+          bash scripts/eyego/backend.sh
+          echo "$(brew --prefix postgresql@17)/bin" >> "$GITHUB_PATH"
+          echo "DATABASE_URL=postgresql://$(whoami)@localhost:5432/eyego" >> "$GITHUB_ENV"
+          echo "EYEGO_TMP=$RUNNER_TEMP/eyego" >> "$GITHUB_ENV"; mkdir -p "$RUNNER_TEMP/eyego"
+      - name: Seed driver
+        run: node scripts/eyego/seed.mjs
+      - name: Simulators (rider iPhone SE, driver iPhone 11) + apps
+        timeout-minutes: 45
+        run: BOOT_ONLY=1 bash scripts/eyego/run_agent.sh
+      - name: Flows
+        run: bash scripts/android/run.sh "${{ inputs.suite }}"
+      - name: Crash reports
+        if: always()
+        timeout-minutes: 8
+        run: |
+          xcrun simctl shutdown all 2>/dev/null || true
+          mkdir -p "results/$RUN/crashes"
+          find ~/Library/Logs/DiagnosticReports -name 'EyeGo*.ips' -exec cp {} "results/$RUN/crashes/" \; 2>/dev/null || true
+          ls "results/$RUN/crashes"
+      - name: Encrypt results
+        if: always()
+        timeout-minutes: 15
+        run: bash scripts/encrypt_results.sh "eyego-$RUN"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "results-eyego-ios-${{ inputs.suite }}", path: results.enc/, retention-days: 14 }

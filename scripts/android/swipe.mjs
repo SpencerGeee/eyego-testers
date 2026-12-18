@@ -6,9 +6,18 @@
 // swipe from the label's centre misses it. Find the track by its accessibility
 // label, then drag from the thumb to the right end with adb.
 import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 const [dev, pattern, timeoutSec = '90', taps = '0'] = process.argv.slice(2);
 const re = new RegExp(`^(?:${pattern})$`, 'i');
+// iPhone simulators have no adb: the gesture goes through a one-step Maestro flow.
+const ios = process.env.PLATFORM === 'ios';
+function gesture(step) {
+  const f = `${tmpdir()}/gesture-${process.pid}.yaml`;
+  writeFileSync(f, `appId: com.eyego.any\n---\n${step}\n`);
+  execFileSync('maestro', ['--device', dev, 'test', f], { stdio: 'ignore' });
+}
 const deadline = Date.now() + Number(timeoutSec) * 1000;
 
 // The topmost node under a point: the last one in draw order that contains it.
@@ -46,7 +55,8 @@ while (swipes || Date.now() < deadline) {
       const x = Math.round((x1 + x2) / 2);
       const top = topAt(tree, x, y)?.attributes ?? {};
       console.log(`top at ${x},${y}: ${top.class ?? '?'} "${top.accessibilityText || top.text || ''}" ${top.bounds}`);
-      for (let i = 0; i < Number(taps); i++) {
+      if (ios) gesture(`- tapOn: { point: "${x},${y}", repeat: ${taps}, delay: 1500 }`);
+      else for (let i = 0; i < Number(taps); i++) {
         if (i) execFileSync('sleep', ['1']); // plus the 0.5 s and the screencap: stays inside the 4 s arm window
         // What the tap did, for the step's artefacts (SHOT = results/<run>/<step>).
         const shot = (n) => process.env.SHOT && execFileSync('sh', ['-c', `adb -s ${dev} exec-out screencap -p > "${process.env.SHOT}-${n}.png"`]);
@@ -58,7 +68,8 @@ while (swipes || Date.now() < deadline) {
       process.exit(0);
     }
     const from = x1 + Math.round(h / 2), to = x2 - Math.round(h / 4);
-    execFileSync('adb', ['-s', dev, 'shell', 'input', 'swipe', `${from}`, `${y}`, `${to}`, `${y}`, '900']);
+    if (ios) gesture(`- swipe: { start: "${from},${y}", end: "${to},${y}", duration: 900 }`);
+    else execFileSync('adb', ['-s', dev, 'shell', 'input', 'swipe', `${from}`, `${y}`, `${to}`, `${y}`, '900']);
     console.log(`swiped '${pattern}' ${from},${y} -> ${to},${y}`);
     // A loaded emulator can drop the drag (things-wrong-b 49785527427: no request, thumb back
     // at rest). Look again: still the same control means it did not take. 3 tries at most.

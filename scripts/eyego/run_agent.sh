@@ -62,6 +62,8 @@ boot rider "iPhone SE (3rd generation)" 5.6220,-0.1735 & r=$!
 boot driver "${DRIVER_DEVICE:-iPhone 11}" 5.6150,-0.1650 & d=$!
 wait "$r" "$d"
 echo "both phones up at $(date +%T)"; sysctl -n vm.swapusage; memory_pressure | tail -1
+# eyego-ios.yml: scripted flows, no agent.
+[ -n "${BOOT_ONLY:-}" ] && exit 0
 sleep 10
 for w in rider driver; do bash scripts/eyego/phone.sh $w screen 00 >/dev/null 2>&1 || true; done  # size memos
 

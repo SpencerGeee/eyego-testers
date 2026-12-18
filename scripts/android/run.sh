@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Both platforms: PLATFORM=ios runs the same suites on two simulators (eyego-ios.yml).
 # Runs a suite: maestro/suites/<suite>.txt, one step per line:
 #   rider|driver <flow.yaml>        Maestro flow on that phone
 #   swipe rider|driver <label re> [secs]   drag a SwipeToConfirm by its label (scripts/android/swipe.mjs)
@@ -13,18 +14,26 @@
 set -uo pipefail
 suite=${1:?suite}
 out="results/$RUN"; mkdir -p "$out"
-dev() { [ "$1" = driver ] && echo emulator-5556 || echo emulator-5554; }
+ios() { [ "${PLATFORM:-android}" = ios ]; }
+dev() { if ios; then cat "$EYEGO_TMP/udid_$1"; elif [ "$1" = driver ]; then echo emulator-5556; else echo emulator-5554; fi; }
+flows=maestro
+if ios; then
+  # A fresh simulator is already clean, and clearState reinstalls the app there.
+  flows="$EYEGO_TMP/maestro"; rm -rf "$flows"; cp -R maestro "$flows"
+  sed -i '' 's/clearState: true, //' "$flows"/*/*.yaml
+fi
 n=0; fail=0; PIN=""; BADPIN=""
 # Live GPS: a real phone keeps reporting; one fix at boot was missed by the app
 # ("We don't have a pin for your pickup yet", core-ride 49155931174). Re-send each
 # phone's current point every 3 s; `gps` steps just change the point.
 echo "5.6220 -0.1735" > "$out/.gps-rider"; echo "5.6150 -0.1650" > "$out/.gps-driver"
-( while :; do for w in rider driver; do read -r la ln < "$out/.gps-$w"; adb -s "$(dev $w)" emu geo fix "$ln" "$la" >/dev/null 2>&1 < /dev/null; done; sleep 3; done ) &
-gps_pid=$!; trap 'kill $gps_pid 2>/dev/null' EXIT
+ios || ( while :; do for w in rider driver; do read -r la ln < "$out/.gps-$w"; adb -s "$(dev $w)" emu geo fix "$ln" "$la" >/dev/null 2>&1 < /dev/null; done; sleep 3; done ) &
+ios || { gps_pid=$!; trap 'kill $gps_pid 2>/dev/null' EXIT; }
 # An emulator process can die mid-run with nothing in its log (core-ride 49329173653,
 # 49406847682, 49410279622; never on things-wrong-a). Userdata survives a cold boot, so
 # boot it again (installed + signed in) and retry that step once.
 revive() {
+  ios && return 1
   local who=$1 s; s=$(dev "$1")
   timeout 10 adb -s "$s" get-state >/dev/null 2>&1 && return 1
   echo "REVIVE $who ($s gone) $(date +%T)"
@@ -37,14 +46,16 @@ revive() {
 run_step() {
   case "$kind" in
     rider|driver)
-      maestro --device "$(dev "$kind")" test -e PIN="$PIN" -e BADPIN="$BADPIN" "maestro/$a" --debug-output "$out/$step" --format junit --output "$out/$step.xml" > "$out/$step.log" 2>&1 ;;
+      maestro --device "$(dev "$kind")" test -e PIN="$PIN" -e BADPIN="$BADPIN" "$flows/$a" --debug-output "$out/$step" --format junit --output "$out/$step.xml" > "$out/$step.log" 2>&1 ;;
     swipe|swipe\?) # label may have spaces; a trailing number is the timeout. swipe? = only if it shows up
       local secs=90 label=$rest last=${rest##* }
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
       node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1 || [ "$kind" = "swipe?" ] ;;
     tap2) # tap2 rider|driver <label re>: two adb taps 2 s apart (arm + confirm controls)
       SHOT="$out/$step" node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1 ;;
-    gps) echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log" ;;
+    gps)
+      if ios; then bash scripts/eyego/phone.sh "$a" gps "${rest/ /,}" > "$out/$step.log" 2>&1; return; fi
+      echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log" ;;
     db) bash scripts/android/db.sh "$a" $rest > "$out/$step.log" 2>&1 ;;
     pin)
       PIN=$(psql "$DATABASE_URL" -Atc "select \"boardingPin\" from \"Booking\" order by \"createdAt\" desc limit 1")
@@ -68,7 +79,8 @@ done 3< "maestro/suites/$suite.txt"
 # What each phone shows at the end: the map for writing the next flows.
 for who in rider driver; do
   maestro --device "$(dev $who)" hierarchy > "$out/end-$who-hierarchy.json" 2>/dev/null || true
-  adb -s "$(dev $who)" exec-out screencap -p > "$out/end-$who.png" || true
+  if ios; then xcrun simctl io "$(dev $who)" screenshot "$out/end-$who.png" >/dev/null 2>&1 || true
+  else adb -s "$(dev $who)" exec-out screencap -p > "$out/end-$who.png" || true; fi
 done
 [ "$fail" = 0 ] && echo "SUITE $suite GREEN ($n steps)" || echo "SUITE $suite FAILED at step $n"
 exit $fail
