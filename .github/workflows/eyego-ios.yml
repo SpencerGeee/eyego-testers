@@ -59,8 +59,6 @@ jobs:
         run: |
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          # Maestro sets the location and notification permissions through this.
-          brew install -q wix/brew/applesimutils || echo "::warning::no applesimutils"
       - name: Backend (Postgres, Redis, API)
         env:
           MAPBOX_SECRET_TOKEN: ${{ secrets.MAPBOX_SECRET_TOKEN }}

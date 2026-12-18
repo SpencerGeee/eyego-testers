@@ -15,7 +15,7 @@ const re = new RegExp(`^(?:${pattern})$`, 'i');
 const ios = process.env.PLATFORM === 'ios';
 function gesture(step) {
   const f = `${tmpdir()}/gesture-${process.pid}.yaml`;
-  writeFileSync(f, `appId: com.eyego.any\n---\n${step}\n`);
+  writeFileSync(f, `appId: ${process.env.APP_ID}\n---\n${step}\n`);
   execFileSync('maestro', ['--device', dev, 'test', f], { stdio: 'ignore' });
 }
 const deadline = Date.now() + Number(timeoutSec) * 1000;

@@ -20,7 +20,9 @@ flows=maestro
 if ios; then
   # A fresh simulator is already clean, and clearState reinstalls the app there.
   flows="$EYEGO_TMP/maestro"; rm -rf "$flows"; cp -R maestro "$flows"
-  sed -i '' 's/clearState: true, //' "$flows"/*/*.yaml
+  # hideKeyboard swipes mid-screen there and can move a sheet: use the Done bar.
+  # Opening a link asks "Open in EyeGo?" first.
+  perl -pi -e 's/clearState: true, //; s/^(\s*)- hideKeyboard\s*$/$1- tapOn: { text: "Done", optional: true }\n/; s/^(- openLink:.*)$/$1\n- tapOn: { text: "Open", optional: true }/' "$flows"/*/*.yaml
 fi
 n=0; fail=0; PIN=""; BADPIN=""
 # Live GPS: a real phone keeps reporting; one fix at boot was missed by the app
@@ -50,9 +52,9 @@ run_step() {
     swipe|swipe\?) # label may have spaces; a trailing number is the timeout. swipe? = only if it shows up
       local secs=90 label=$rest last=${rest##* }
       [[ "$last" =~ ^[0-9]+$ ]] && { secs=$last; label=${rest% *}; }
-      node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1 || [ "$kind" = "swipe?" ] ;;
+      APP_ID="com.eyego.$a" node scripts/android/swipe.mjs "$(dev "$a")" "$label" "$secs" > "$out/$step.log" 2>&1 || [ "$kind" = "swipe?" ] ;;
     tap2) # tap2 rider|driver <label re>: two adb taps 2 s apart (arm + confirm controls)
-      SHOT="$out/$step" node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1 ;;
+      APP_ID="com.eyego.$a" SHOT="$out/$step" node scripts/android/swipe.mjs "$(dev "$a")" "$rest" 60 2 > "$out/$step.log" 2>&1 ;;
     gps)
       if ios; then bash scripts/eyego/phone.sh "$a" gps "${rest/ /,}" > "$out/$step.log" 2>&1; return; fi
       echo "$rest" > "$out/.gps-$a"; echo "gps $a -> $rest" > "$out/$step.log" ;;

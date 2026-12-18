@@ -49,6 +49,9 @@ boot() {  # boot <who> <model> <lat,lng>
   # No log stream: --level debug meant two CPU-bound streams (100 MB each) on a
   # 3-core runner. JS crashes land in the stderr capture of every launch.
   bash scripts/eyego/phone.sh "$who" gps "$3"
+  # Scripted: Maestro opens the app, after it has granted the permissions (opened
+  # here first, the location prompt was already up: 50285882827).
+  [ -n "${BOOT_ONLY:-}" ] && return
   bash scripts/eyego/phone.sh "$who" relaunch | tee -a "results/$RUN/launch.txt"
   echo "$who: launched $(date +%T)"
 }
