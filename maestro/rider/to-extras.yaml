@@ -1,0 +1,31 @@
+appId: com.eyego.rider
+name: Home to the ride extras step, Accra Mall -> Osu Oxford Street
+---
+- extendedWaitUntil: { visible: { text: "Where to\\?" }, timeout: 30000 }
+- tapOn: "Where to\\?"
+- repeat:
+    while: { notVisible: { text: "Search a place, business or landmark" } }
+    times: 3
+    commands:
+      - tapOn: { text: "Choose destination", optional: true }
+      - extendedWaitUntil: { visible: { text: "Search a place, business or landmark" }, timeout: 8000, optional: true }
+- tapOn: "Search a place, business or landmark"
+- repeat:
+    while: { notVisible: { text: "(?!No places).*Oxford.*", index: 1 } }
+    times: 3
+    commands:
+      - eraseText: 40
+      - inputText: "Oxford Street"
+      - extendedWaitUntil: { visible: { text: "(?!No places).*Oxford.*", index: 1 }, timeout: 20000, optional: true }
+- hideKeyboard
+- tapOn: { text: "(?!No places).*Oxford.*", index: 1 }
+- tapOn: { text: "Confirm Location", optional: true }
+- tapOn: { text: "Choose a ride", optional: true }
+- tapOn: { text: "Request a Trip", optional: true }
+- tapOn: { text: "Economy", optional: true }
+- repeat:
+    while: { notVisible: { text: "Heavy load.*" } }
+    times: 5
+    commands:
+      - tapOn: { text: "Continue|Choose Economy.*", optional: true }
+- scrollUntilVisible: { element: { text: "Heavy load\\..*" }, direction: DOWN, timeout: 15000, centerElement: true }

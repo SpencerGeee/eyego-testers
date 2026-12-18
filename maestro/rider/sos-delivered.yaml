@@ -1,0 +1,7 @@
+appId: com.eyego.rider
+name: The SOS screen says so once the queued alert has gone out
+---
+- extendedWaitUntil: { visible: { text: "Alert dispatched" }, timeout: 60000 }
+- takeScreenshot: rider-sos-delivered
+- tapOn: "Go back"
+- extendedWaitUntil: { notVisible: { text: "In an emergency" }, timeout: 15000 }

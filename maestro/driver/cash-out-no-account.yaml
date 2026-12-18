@@ -1,0 +1,13 @@
+appId: com.eyego.driver
+name: Cash out with no payout account asks for one first (it used to pay the phone number)
+---
+- tapOn: "Earnings"
+- extendedWaitUntil: { visible: { text: "Cash out" }, timeout: 30000 }
+- takeScreenshot: driver-earnings
+- tapOn: "Cash out"
+- extendedWaitUntil: { visible: { text: "Where your cash outs are sent\\." }, timeout: 20000 }
+- takeScreenshot: driver-payout-account
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: { text: "ONLINE|Go online" }, timeout: 60000 }
+- tapOn: { text: "Go online", optional: true }
+- extendedWaitUntil: { visible: { text: "ONLINE" }, timeout: 30000 }

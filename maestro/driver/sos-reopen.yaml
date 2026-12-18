@@ -1,0 +1,11 @@
+appId: com.eyego.driver
+name: A live driver SOS is still shown after leaving and reopening the trip
+---
+- tapOn: "Emergency SOS"
+- tapOn: "Alert EyeGo safety"
+- extendedWaitUntil: { visible: { text: "SOS active\\. Open.*" }, timeout: 20000 }
+- tapOn: "Back"
+- extendedWaitUntil: { visible: { text: "Open your trip in progress" }, timeout: 20000 }
+- tapOn: "Open your trip in progress"
+- extendedWaitUntil: { visible: { text: "SOS active\\. Open.*" }, timeout: 30000 }
+- takeScreenshot: driver-sos-after-reopen

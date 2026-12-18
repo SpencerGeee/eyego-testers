@@ -1,0 +1,25 @@
+appId: com.eyego.rider
+name: Extras from an abandoned booking do not carry into the next one
+---
+- launchApp
+- runFlow: to-extras.yaml
+- tapOn: "Heavy load\\..*"
+- assertVisible: { text: "Heavy load\\..*", checked: true }
+- takeScreenshot: rider-extras-on
+# Abandon it. Home stays mounted under the trip surface, so wait for the trip to go.
+- repeat:
+    while: { visible: { text: "Previous step|Back to destination|Heavy load.*|Choose destination|Search a place, business or landmark" } }
+    times: 8
+    commands:
+      - back
+      - waitForAnimationToEnd: { timeout: 3000 }
+- runFlow: to-extras.yaml
+- takeScreenshot: rider-extras-new-booking
+- assertVisible: { text: "Heavy load\\..*", checked: false }
+- repeat:
+    while: { notVisible: { text: "Request Economy.*" } }
+    times: 4
+    commands:
+      - tapOn: { text: "Continue", optional: true }
+- tapOn: "Request Economy.*"
+- extendedWaitUntil: { visible: { text: ".*Cancel.*" }, timeout: 30000 }

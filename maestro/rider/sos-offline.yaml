@@ -1,0 +1,20 @@
+appId: com.eyego.rider
+name: SOS with no signal says it was not delivered, then goes out when signal returns
+---
+- repeat:
+    while: { visible: { text: "Show more" } }
+    times: 3
+    commands:
+      - tapOn: "Show more"
+- scrollUntilVisible: { element: { text: "Emergency and safety" }, direction: DOWN, timeout: 20000, centerElement: true }
+- tapOn: "Emergency and safety"
+- extendedWaitUntil: { visible: { text: "In an emergency" }, timeout: 20000 }
+- tapOn: { text: "Not Now", optional: true }
+- setAirplaneMode: enabled
+- tapOn: "Send an SOS alert to EyeGo safety"
+- extendedWaitUntil: { visible: { text: "Alert EyeGo safety\\?" }, timeout: 10000 }
+- tapOn: "Send alert"
+- extendedWaitUntil: { visible: { text: "Alert not delivered yet" }, timeout: 60000 }
+- assertNotVisible: "Alert dispatched"
+- takeScreenshot: rider-sos-queued
+- setAirplaneMode: disabled

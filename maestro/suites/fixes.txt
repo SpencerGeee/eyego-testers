@@ -1,0 +1,29 @@
+# Repairs from the agent runs that no other suite touches (2026-12-18).
+driver driver/signin.yaml
+# cash out with no payout account
+driver driver/cash-out-no-account.yaml
+rider rider/signup.yaml
+# extras left over from an abandoned booking; ends with a real request
+rider rider/extras-reset.yaml
+swipe driver Swipe to accept 120
+driver driver/on-trip.yaml
+rider rider/assigned.yaml
+gps driver 5.6220 -0.1735
+sleep 10
+swipe? driver I.m at the pickup 20
+swipe driver .*Swipe to board.*|Start the ride 60
+driver driver/depart.yaml
+# SOS with no signal, then signal comes back
+rider rider/sos-offline.yaml
+rider rider/sos-delivered.yaml
+db sos 1
+# driver SOS survives leaving the trip screen
+driver driver/sos-reopen.yaml
+db sos 2
+gps driver 5.5560 -0.1820
+gps rider 5.5560 -0.1820
+sleep 10
+swipe driver Complete trip 60
+db trip-completed
+rider rider/after-ride.yaml
+driver driver/after-ride.yaml
