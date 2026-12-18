@@ -16,5 +16,8 @@ name: SOS with no signal says it was not delivered, then goes out when signal re
 - tapOn: "Send alert"
 - extendedWaitUntil: { visible: { text: "Alert not delivered yet" }, timeout: 60000 }
 - assertNotVisible: "Alert dispatched"
+# One notice, not three on top of each other (50280716841).
+- assertVisible: "You.re offline.*reconnect.*|You.re offline.*will send.*"
+- assertNotVisible: "No internet connection"
 - takeScreenshot: rider-sos-queued
 - setAirplaneMode: disabled
