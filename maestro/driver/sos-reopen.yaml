@@ -4,6 +4,8 @@ name: A live driver SOS is still shown after leaving and reopening the trip
 - tapOn: "Emergency SOS"
 - tapOn: "Alert EyeGo safety"
 - extendedWaitUntil: { visible: { text: "SOS active\\. Open.*" }, timeout: 20000 }
+# The "safety alerted" toast covers the top bar for 3.5 s and takes the tap (50300856035).
+- extendedWaitUntil: { notVisible: { text: "(?s).*EyeGo safety alerted.*" }, timeout: 15000 }
 - tapOn: "Back"
 - extendedWaitUntil: { visible: { text: "Open your trip in progress" }, timeout: 20000 }
 - tapOn: "Open your trip in progress"
